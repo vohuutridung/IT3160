@@ -93,14 +93,14 @@ flowchart TD
 
 1. **Chạy model một lần, phân tích nhiều lần.** Kết quả từng mẫu được lưu lại, nên mọi phân tích và so sánh sau đó không cần chạy lại model.
 2. **Luôn có mốc so sánh.** Mọi con số của model được đặt cạnh baseline random và prior, tính riêng cho từng phase, vì độ khó mỗi phase khác nhau (tàn cuộc có ít nước hợp lệ hơn nên dễ đoán hơn).
-3. **Có ý nghĩa thống kê.** Mỗi chỉ số đi kèm khoảng tin cậy 95%, lấy mẫu lại **theo ván** vì các thế cờ cùng ván có tương quan. So sánh hai model dùng kiểm định có cặp trên cùng mẫu (McNemar cho Top-1).
+3. **Có ý nghĩa thống kê.** Mỗi chỉ số đi kèm khoảng tin cậy 95%, lấy mẫu lại **theo ván** vì các thế cờ cùng ván có tương quan (cần chạy với `--meta`; thiếu `--meta` thì CI theo mẫu và `metrics.json` ghi `"ci_resampling": "sample"`). So sánh hai model dùng kiểm định có cặp trên cùng mẫu (McNemar cho Top-1).
 4. **Tính đúng NLL theo phase.** Loss được tính trên từng mẫu rồi mới gộp theo phase. Code train cũ dùng loss trung bình của cả batch nên cho số sai.
 5. **Đánh giá cả khi chơi thật.** Arena dùng khai cuộc lấy từ ván test (không model nào đã thấy), mỗi khai cuộc đánh hai ván đổi màu, áp dụng luật hòa chuẩn, và tính CI theo cặp khai cuộc.
-6. **Tái lập được và có kiểm tra.** Seed cố định, metadata được đối chiếu nhãn từng hàng, mỗi file kết quả ghi lại nguồn dữ liệu và checkpoint. Có 23 test tự động cho phần evaluation.
+6. **Tái lập được và có kiểm tra.** Seed cố định, metadata được đối chiếu nhãn từng hàng, mỗi file kết quả ghi lại nguồn dữ liệu và checkpoint. Có 30 test tự động cho phần evaluation.
 
 ## 5. Kết quả hiện có
 
-**Baseline trên test** (mốc mà E1/E2 phải vượt):
+**Baseline trên test** (mốc mà E1/E2 phải vượt; CI của prior lấy mẫu lại theo ván):
 
 | Policy | NLL | Top-1 % | Top-3 % | Top-5 % |
 | --- | ---: | ---: | ---: | ---: |
@@ -122,8 +122,23 @@ với các nước hợp lệ nhưng hiếm gặp, và bị phạt nặng ở NL
 của cách "một lần suy luận, không tìm kiếm": model bắt chước nước đi mạnh nhưng không kiểm tra hệ quả
 của nước đi. Cần theo dõi chỉ số này với E1 và E2.
 
-## 6. Bước tiếp theo
+## 6. Bộ thí nghiệm mở rộng & Stockfish
 
-- Khi có `best_model.pt` của E1, E2: chạy `evaluate.py` trên validation, sau đó trên test, rồi `compare.py` (E1 làm mốc).
-- Cho E1 đấu E2 (50 khai cuộc × 2 màu), và cho mỗi model đấu random/greedy.
-- Vẽ biểu đồ (learning curve, kết quả theo phase, độ hiệu chuẩn, lát cắt) cho báo cáo W15.
+Ngoài quy trình eval chính ở trên, codebase đã tích hợp đầy đủ 3 nhóm thí nghiệm bổ sung:
+
+1. **Stockfish Benchmark (`src/IT3160/evaluation/stockfish.py`):**
+   - **Arena Elo Ladder (`scripts/play_match.py`, `scripts/run_elo_ladder.py`):** hỗ trợ đối thủ UCI `stockfish:elo=1320`, `stockfish:elo=1500`, `stockfish:elo=1800`, `stockfish:depth=1`, `stockfish:nodes=500` (`--stockfish-path` hoặc biến môi trường `STOCKFISH_PATH` hoặc đặt binary vào `tools/`).
+   - **Offline Move Quality (`scripts/eval_stockfish.py`):** chạy Stockfish MultiPV **một lần** trên 3.000 vị trí test phân tầng (`annotate` → `test_sf_annotations.parquet`), sau đó chấm mọi model từ `predictions.parquet` (`score`) để đo **ACPL**, **Win-Probability Loss (WPL)**, **Blunder rate (≥200/300 cp)**, **SF Top-1/3/5 agreement**, tỉ lệ *nước khác người chơi nhưng ≤30 cp so với SF*, và lát cắt theo độ sắc bén thế cờ (`forced >150cp` vs `quiet <=50cp`).
+2. **Ablations không cần train lại (`scripts/run_eval_ablations.py`):**
+   - **Channel occlusion:** tắt kênh nhập thành (12–15), en-passant (16), hoặc toàn bộ kênh phụ lúc inference.
+   - **Post-hoc Temperature Scaling:** khớp $T^*$ trên `validation.h5` trong 1 lần duyệt, đo cải thiện NLL & ECE trên `test.h5`.
+   - **Arena Decoding & 1-ply Guard:** so sánh `argmax`, tắt `avoid_repetition`, sampling `T=0.2/0.5`, và `TacticalGuardPlayer` (chiếu hết 1 nước + tránh tự stalemate) để lượng hóa tác động của việc không tìm kiếm cây.
+3. **Training & Component Ablations (`configs/experiments.yaml`, `scripts/run_experiment_matrix.py`, `scripts/data/export_ablation_datasets.py`):**
+   - Hỗ trợ trực tiếp qua `scripts/train.py`: `--num-blocks`, `--channels`, `--policy-head linear|mlp`, `--piece-only`, `--no-train-mask`, `--seed`, và block-shuffle HDF5 nhanh.
+   - Bộ tạo dữ liệu đối chứng: `natural-h5` / `natural-pgn` (phân phối phase tự nhiên, không rò rỉ vào val/test) và `non-canonical` (18 kênh cố định góc nhìn Trắng + kênh lượt đi).
+   - Xuất biểu đồ SVG tự động không cần matplotlib: `scripts/plot_results.py`.
+
+## 7. Bước tiếp theo
+
+- Khi có `best_model.pt` của E1, E2 và các ablation: chạy `scripts/run_experiment_matrix.py --skip-train --with-stockfish --with-eval-ablations --with-ladder`.
+- Cho E1 đấu E2 (50 khai cuộc × 2 màu) và xuất biểu đồ bằng `scripts/plot_results.py` cho báo cáo W15.

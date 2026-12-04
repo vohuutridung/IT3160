@@ -137,7 +137,7 @@ python scripts/evaluate.py --checkpoint checkpoints/best_model.pt \
 
 # 3) Baseline để đối chiếu
 python scripts/evaluate.py --baseline random
-python scripts/evaluate.py --baseline prior --train-path data/tensors/official-v1/train.h5
+python scripts/evaluate.py --baseline prior --train-path data/tensors/official-v1/train.h5 \n  --meta data/tensors/official-v1/test_meta.parquet
 
 # 4) So sánh nhiều model trên cùng tập (model đầu tiên là mốc)
 python scripts/compare.py --runs checkpoints/eval/best_model__test results/baselines/prior__test \
@@ -146,7 +146,10 @@ python scripts/compare.py --runs checkpoints/eval/best_model__test results/basel
 
 - `evaluate.py` ghi vào `<thư mục checkpoint>/eval/<checkpoint>__<split>/`: `predictions.parquet`,
   `metrics.json`, `metrics.md`. Kiến trúc mạng được suy ra từ checkpoint. Mặc định chạy fp32
-  (CPU và GPU cho cùng kết quả); thêm `--amp` để chạy fp16 nhanh hơn trên GPU.
+  (CPU và GPU cho cùng kết quả); thêm `--amp` để chạy fp16 nhanh hơn trên GPU. Nếu model cho logit
+  NaN/inf trên nước hợp lệ, script dừng với lỗi thay vì ghi ra số sai.
+- Chạy với `--limit N` ghi vào thư mục riêng `..._limitN`, không đè kết quả full split. Nếu thư mục
+  đích đã có `metrics.json`, script từ chối ghi; thêm `--overwrite` để chạy lại.
 - `--meta` được kiểm tra khớp với `--data` (số dòng và nhãn từng dòng); ghép nhầm split sẽ báo lỗi.
 - `predictions.parquet` và thư mục `runs/` không commit (xem `.gitignore`); chỉ commit `metrics.*` nhỏ.
 - Chỉ số: NLL, Top-1/3/5, hạng trung bình của nước thật, MRR, entropy, ECE, tỷ lệ argmax bất hợp lệ
@@ -155,23 +158,40 @@ python scripts/compare.py --runs checkpoints/eval/best_model__test results/basel
 - `compare.py`: bảng so sánh, ΔTop-1 / ΔNLL so với model mốc kèm CI, kiểm định McNemar cho Top-1.
 - `IT3160.evaluation.agent.PolicyAgent`: chọn nước cho một `chess.Board` (argmax hoặc sampling theo nhiệt độ).
 
-### Đấu cờ giữa các model (arena)
+### Đấu cờ giữa các model (arena) & Stockfish
 
 ```bash
 python scripts/play_match.py --a runs/e1/best_model.pt --b random --openings 25
-python scripts/play_match.py --a runs/e1/best_model.pt --b runs/e2/best_model.pt --names E1 E2 --openings 50
+python scripts/play_match.py --a runs/e1/best_model.pt --b stockfish:elo=1500 --openings 50
+python scripts/run_elo_ladder.py --checkpoint runs/e1/best_model.pt --name E1 --openings 25
 ```
 
-- Người chơi là một checkpoint `.pt`, `random` (nước hợp lệ ngẫu nhiên) hoặc `greedy` (nhìn 1 nước:
-  chiếu hết nếu được, nếu không thì ăn quân giá trị cao nhất).
+- Người chơi là một checkpoint `.pt`, `random`, `greedy`, hoặc Stockfish UCI (`stockfish:elo=1320`, `stockfish:skill=0`, `stockfish:depth=1`, `stockfish:nodes=500`). Đặt binary Stockfish vào `tools/`, PATH, `STOCKFISH_PATH`, hoặc truyền `--stockfish-path`.
 - Khai cuộc là các vị trí khác nhau lấy từ **ván test** ở ply 8–12 (`--min-ply/--max-ply`). Mỗi
   khai cuộc đánh 2 ván đổi màu. Áp dụng luật hòa chuẩn (lặp 3 lần, 50 nước, không đủ quân), và xử hòa
   sau `--max-plies` (300).
 - Mặc định model đi nước xác suất cao nhất và bỏ qua nước cho phép đối phương đòi hòa do lặp 3 lần.
-  `--temperature 0.3` để sampling, `--allow-repetition` để tắt việc tránh lặp.
-- Kết quả ở `results/matches/<A>_vs_<B>/`: `summary.json` (W/D/L của A, điểm, chênh lệch Elo kèm CI 95%
-  tính theo cặp khai cuộc, kết quả khi cầm Trắng/Đen, thống kê cách kết thúc ván), `games.pgn`,
-  `games.jsonl`, `openings.txt`.
+  `--temperature 0.3` để sampling, `--allow-repetition` để tắt việc tránh lặp, `--tactical-guard-a` để bật ablation 1-ply chiếu hết / tránh stalemate.
+- Kết quả ở `results/matches/<A>_vs_<B>/`: `summary.json`, `games.pgn`, `games.jsonl`, `openings.txt`.
+
+### Thí nghiệm mở rộng (Stockfish ACPL & Ablations)
+
+```bash
+# 1) Stockfish offline move-quality (chạy annotate 1 lần -> score cho mọi model)
+python scripts/eval_stockfish.py annotate --per-phase 1000 --depth 12
+python scripts/eval_stockfish.py score --eval-dir runs/e1/eval/best_model__test
+
+# 2) Ablations không cần train lại (channel occlusion, temperature scaling, arena decoding)
+python scripts/run_eval_ablations.py --checkpoint runs/e1/best_model.pt --name E1
+
+# 3) Tạo dataset đối chứng (natural phase / non-canonical 18ch) & chạy ma trận thí nghiệm
+python scripts/data/export_ablation_datasets.py natural-h5
+python scripts/run_experiment_matrix.py --list
+python scripts/run_experiment_matrix.py --group core --with-stockfish --with-eval-ablations
+
+# 4) Vẽ biểu đồ SVG tổng hợp (không cần matplotlib)
+python scripts/plot_results.py --out docs/images/charts --metrics ... --ablations ... --ladder ...
+```
 
 Trên Windows: `run_test.bat`.
 
