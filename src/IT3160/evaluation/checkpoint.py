@@ -23,12 +23,15 @@ def infer_model_config(state_dict: dict) -> dict:
     }
     if block_ids != set(range(len(block_ids))):
         raise ValueError("Residual block indices are not contiguous")
-    return {
+    config = {
         "in_channels": int(conv_in.shape[1]),
         "channels": int(conv_in.shape[0]),
         "num_blocks": len(block_ids),
         "policy_planes": int(policy.shape[0]),
     }
+    if "policy_head_conv.weight" in state_dict:
+        config["policy_head"] = "mlp"
+    return config
 
 
 def load_policy_model(

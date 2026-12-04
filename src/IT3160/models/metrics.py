@@ -48,18 +48,28 @@ class MetricTracker:
         logits: torch.Tensor,
         targets: torch.Tensor,
         phases: torch.Tensor,
-        loss: float,
+        loss: float | None = None,
     ) -> None:
         batch_size = targets.size(0)
         if batch_size == 0:
             return
 
+        with torch.no_grad():
+            per_sample_loss = F.cross_entropy(
+                logits.detach().float(),
+                targets.detach(),
+                reduction="none",
+            ).cpu()
+
         self.total_samples += batch_size
-        self.total_loss += loss * batch_size
+        if loss is not None:
+            self.total_loss += float(loss) * batch_size
+        else:
+            self.total_loss += float(per_sample_loss.sum().item())
 
         # Top-k predictions
-        top5_preds = logits.topk(5, dim=-1).indices  # [B, 5]
-        targets_expanded = targets.unsqueeze(-1)      # [B, 1]
+        top5_preds = logits.detach().topk(5, dim=-1).indices  # [B, 5]
+        targets_expanded = targets.detach().unsqueeze(-1)     # [B, 1]
 
         c1 = top5_preds[:, :1].eq(targets_expanded).any(dim=-1)
         c3 = top5_preds[:, :3].eq(targets_expanded).any(dim=-1)
@@ -69,7 +79,7 @@ class MetricTracker:
         self.top3_correct += c3.sum().item()
         self.top5_correct += c5.sum().item()
 
-        # Update per-phase
+        # Update per-phase with exact per-sample NLL
         phases_cpu = phases.detach().cpu()
         c1_cpu = c1.detach().cpu()
         c3_cpu = c3.detach().cpu()
@@ -77,13 +87,13 @@ class MetricTracker:
 
         for p in (0, 1, 2):
             mask = (phases_cpu == p)
-            cnt = mask.sum().item()
+            cnt = int(mask.sum().item())
             if cnt > 0:
                 self.phase_stats[p]["total"] += cnt
                 self.phase_stats[p]["top1"] += c1_cpu[mask].sum().item()
                 self.phase_stats[p]["top3"] += c3_cpu[mask].sum().item()
                 self.phase_stats[p]["top5"] += c5_cpu[mask].sum().item()
-                self.phase_stats[p]["loss"] += loss * cnt
+                self.phase_stats[p]["loss"] += float(per_sample_loss[mask].sum().item())
 
     def compute(self) -> Dict[str, float]:
         if self.total_samples == 0:
@@ -107,11 +117,13 @@ class MetricTracker:
             ptotal = self.phase_stats[p]["total"]
             prefix = name.lower()
             if ptotal > 0:
+                result[f"{prefix}_loss"] = self.phase_stats[p]["loss"] / ptotal
                 result[f"{prefix}_top1"] = (self.phase_stats[p]["top1"] / ptotal) * 100.0
                 result[f"{prefix}_top3"] = (self.phase_stats[p]["top3"] / ptotal) * 100.0
                 result[f"{prefix}_top5"] = (self.phase_stats[p]["top5"] / ptotal) * 100.0
                 result[f"{prefix}_samples"] = ptotal
             else:
+                result[f"{prefix}_loss"] = 0.0
                 result[f"{prefix}_top1"] = 0.0
                 result[f"{prefix}_top3"] = 0.0
                 result[f"{prefix}_top5"] = 0.0
