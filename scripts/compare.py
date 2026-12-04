@@ -33,7 +33,7 @@ def main(argv=None) -> int:
     parser.add_argument("--runs", nargs="+", required=True, help="Evaluation folders; first = reference")
     parser.add_argument("--names", nargs="+", help="Display names (default: folder names)")
     parser.add_argument("--meta", help="Row metadata parquet for game-level bootstrap")
-    parser.add_argument("--out", default="results/compare", help="Output folder")
+    parser.add_argument("--out", default=str(REPO_ROOT / "results" / "compare"), help="Output folder")
     parser.add_argument("--bootstrap", type=int, default=1000)
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args(argv)

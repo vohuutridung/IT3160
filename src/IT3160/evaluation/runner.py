@@ -22,6 +22,7 @@ def evaluate_predictions(
     *,
     n_boot: int = 1000,
     seed: int = 0,
+    non_canonical: bool = False,
 ) -> dict:
     """Headline metrics per phase, bootstrap CIs, calibration and slices."""
     result = summarize_by_phase(predictions)
@@ -40,7 +41,7 @@ def evaluate_predictions(
     )
     result["slices"] = all_slices(predictions, meta)
     if meta is not None:
-        result["worst_examples"] = worst_examples(predictions, meta)
+        result["worst_examples"] = worst_examples(predictions, meta, non_canonical=non_canonical)
     return result
 
 

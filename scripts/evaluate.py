@@ -36,7 +36,9 @@ from IT3160.evaluation.meta import load_meta  # noqa: E402
 from IT3160.evaluation.report import metrics_table, slices_table  # noqa: E402
 from IT3160.evaluation.runner import evaluate_predictions  # noqa: E402
 
-DEFAULT_DATA = "data/tensors/official-v1/test.h5"
+# Anchored to the repo so the script works from any working directory.
+DEFAULT_DATA = str(REPO_ROOT / "data" / "tensors" / "official-v1" / "test.h5")
+DEFAULT_TRAIN = str(REPO_ROOT / "data" / "tensors" / "official-v1" / "train.h5")
 
 
 def parse_args(argv=None):
@@ -45,12 +47,15 @@ def parse_args(argv=None):
     source.add_argument("--checkpoint", help="Model checkpoint (.pt) written by scripts/train.py")
     source.add_argument("--baseline", choices=("random", "prior"), help="Evaluate a reference policy")
     parser.add_argument("--data", "--test-path", dest="data", default=DEFAULT_DATA,
-                        help=f"HDF5 split to evaluate (default: {DEFAULT_DATA})")
+                        help="HDF5 split to evaluate (default: data/tensors/official-v1/test.h5)")
     parser.add_argument("--meta", help="Row metadata parquet (scripts/export_meta.py); enables "
                         "move/ply/Elo slices and game-level bootstrap")
-    parser.add_argument("--train-path", default="data/tensors/official-v1/train.h5",
+    parser.add_argument("--train-path", default=DEFAULT_TRAIN,
                         help="Training split used to fit the prior baseline")
-    parser.add_argument("--out-dir", help="Output folder (default: next to the checkpoint)")
+    parser.add_argument("--out-dir", help="Output folder (default: next to the checkpoint; "
+                        "a --limit run gets its own __limit<N> folder)")
+    parser.add_argument("--overwrite", action="store_true",
+                        help="Replace an existing metrics.json in the output folder")
     parser.add_argument("--batch-size", type=int, default=1024)
     parser.add_argument("--limit", type=int, default=None, help="Evaluate only the first N rows")
     parser.add_argument("--bootstrap", type=int, default=1000, help="Bootstrap resamples (0 = off)")
@@ -74,14 +79,23 @@ def default_out_dir(args) -> Path:
     data = Path(args.data).stem
     if args.checkpoint:
         checkpoint = Path(args.checkpoint)
-        return checkpoint.parent / "eval" / f"{checkpoint.stem}__{data}"
-    return REPO_ROOT / "results" / "baselines" / f"{args.baseline}__{data}"
+        name, parent = f"{checkpoint.stem}__{data}", checkpoint.parent / "eval"
+    else:
+        name, parent = f"{args.baseline}__{data}", REPO_ROOT / "results" / "baselines"
+    # A partial run must never land in (and overwrite) the full-split folder.
+    if args.limit is not None and args.limit > 0:
+        name += f"__limit{args.limit}"
+    return parent / name
 
 
 def main(argv=None) -> int:
     args = parse_args(argv)
     device = torch.device(args.device or ("cuda" if torch.cuda.is_available() else "cpu"))
     out_dir = Path(args.out_dir) if args.out_dir else default_out_dir(args)
+    if (out_dir / "metrics.json").exists() and not args.overwrite:
+        print(f"Error: {out_dir / 'metrics.json'} already exists; pass --overwrite to replace it "
+              "or --out-dir to write elsewhere.", file=sys.stderr)
+        return 2
     out_dir.mkdir(parents=True, exist_ok=True)
     info = {"data": repo_relative(args.data), "limit": args.limit, "device": str(device)}
 
@@ -92,11 +106,13 @@ def main(argv=None) -> int:
             print("Note: --meta is ignored for --baseline random; per-slice random columns are "
                   "reported in every model's slice tables instead.")
     else:
+        non_canonical = False
         if args.checkpoint:
             model, model_info = load_policy_model(args.checkpoint, device)
+            non_canonical = int(model_info["model_config"].get("in_channels", 17)) == 18
             use_amp = args.amp and device.type == "cuda"
             predict = model_predict_fn(model, device, use_amp=use_amp)
-            info.update(policy="model", amp=use_amp, **model_info)
+            info.update(policy="model", amp=use_amp, non_canonical=non_canonical, **model_info)
             info["checkpoint"] = repo_relative(args.checkpoint)
             print(f"Model: {model_info['model_config']} | {model_info['parameters']:,} params"
                   f" | epoch {model_info['epoch']}")
@@ -107,8 +123,10 @@ def main(argv=None) -> int:
         predictions = run_inference(predict, args.data, device=device,
                                     batch_size=args.batch_size, limit=args.limit)
         meta = load_meta(args.meta, predictions.row_idx, expected_y=predictions.y,
-                         total_rows=h5_length(args.data)) if args.meta else None
-        metrics = evaluate_predictions(predictions, meta, n_boot=args.bootstrap, seed=args.seed)
+                         total_rows=h5_length(args.data), non_canonical=non_canonical) if args.meta else None
+        metrics = evaluate_predictions(
+            predictions, meta, n_boot=args.bootstrap, seed=args.seed, non_canonical=non_canonical,
+        )
         save_predictions(predictions, out_dir / "predictions.parquet", metadata=info)
 
     metrics["info"] = info

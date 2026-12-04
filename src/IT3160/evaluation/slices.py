@@ -5,18 +5,20 @@ from __future__ import annotations
 import chess
 import numpy as np
 
+from IT3160.data.ablations import decode_move_non_canonical
 from IT3160.data.action_encoding import decode_move
 
 from .baselines import random_legal_metrics
 from .inference import Predictions
 from .metrics import PHASE_NAMES, summarize
 
-SLICE_METRICS = ("samples", "nll", "top1", "top3", "top5", "mean_rank")
+SLICE_METRICS = ("samples", "nll", "top1", "top3", "top5", "mean_rank", "unmasked_illegal_top1")
 # Natural order of bin labels; anything else is sorted alphabetically after them.
 BIN_ORDER = (
     "<=10", "11-25", "26-40", ">40",
     "0-24", "25-60", "61-100", ">100",
     "<2400", "2400-2599", "2600-2799", ">=2800",
+    "white", "black",
     "unknown",
 )
 
@@ -44,7 +46,8 @@ def ply_bins(ply: np.ndarray) -> np.ndarray:
 
 def elo_bins(white_elo: np.ndarray, black_elo: np.ndarray) -> np.ndarray:
     mean = (np.asarray(white_elo, np.float64) + np.asarray(black_elo, np.float64)) / 2
-    return _bin(mean, [2399, 2599, 2799], ["<2400", "2400-2599", "2600-2799", ">=2800"])
+    # Mean of two integer ratings can be x.5; edges at x.5 keep 2399.5 in "<2400".
+    return _bin(mean, [2399.5, 2599.5, 2799.5], ["<2400", "2400-2599", "2600-2799", ">=2800"])
 
 
 def move_features(fens: np.ndarray, moves: np.ndarray) -> dict[str, np.ndarray]:
@@ -70,11 +73,21 @@ def move_features(fens: np.ndarray, moves: np.ndarray) -> dict[str, np.ndarray]:
     return {"move_kind": kind, "piece": piece, "gives_check": check}
 
 
+def side_to_move_labels(fens: np.ndarray) -> np.ndarray:
+    """Side to move ('white' or 'black') extracted from each FEN."""
+    out = np.empty(len(fens), dtype=object)
+    for i, fen in enumerate(fens):
+        parts = str(fen).split()
+        out[i] = "white" if len(parts) > 1 and parts[1] == "w" else "black"
+    return out
+
+
 def compute_slice_labels(predictions: Predictions, meta: dict[str, np.ndarray] | None) -> dict[str, np.ndarray]:
-    """All slice label arrays available; move/ply/Elo slices need metadata."""
+    """All slice label arrays available; move/ply/Elo/side slices need metadata."""
     labels = {"legal_moves": legal_moves_bins(predictions.n_legal)}
     if meta is not None:
         labels.update(move_features(meta["fen"], meta["move_uci"]))
+        labels["side_to_move"] = side_to_move_labels(meta["fen"])
         labels["ply"] = ply_bins(meta["ply"])
         labels["elo"] = elo_bins(meta["white_elo"], meta["black_elo"])
     return labels
@@ -103,8 +116,11 @@ def worst_examples(
     predictions: Predictions,
     meta: dict[str, np.ndarray],
     per_phase: int = 5,
+    *,
+    non_canonical: bool = False,
 ) -> list[dict]:
     """Samples whose played move received the lowest probability, per phase."""
+    decoder = decode_move_non_canonical if non_canonical else decode_move
     rows = []
     for phase_id in range(len(PHASE_NAMES)):
         index = np.flatnonzero(predictions.phase == phase_id)
@@ -113,8 +129,10 @@ def worst_examples(
             board = chess.Board(meta["fen"][i])
             predicted = []
             for action in predictions.top_ids[i][:3]:
+                if action < 0:  # fewer legal moves than requested
+                    break
                 try:
-                    predicted.append(decode_move(board, int(action)).uci())
+                    predicted.append(decoder(board, int(action)).uci())
                 except ValueError:
                     break
             rows.append({

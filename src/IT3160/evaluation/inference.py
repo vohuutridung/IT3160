@@ -34,7 +34,7 @@ class Predictions:
     n_legal: np.ndarray        # int16, number of legal moves
     logp_y: np.ndarray         # float32, log-probability of the played move (masked softmax)
     rank_y: np.ndarray         # int32, number of legal moves scored >= the played move (ties count against it)
-    top_ids: np.ndarray        # int32 [N, 5], best actions (masked)
+    top_ids: np.ndarray        # int32 [N, 5], best legal actions; -1 past n_legal
     top1_logp: np.ndarray      # float32, log-probability of the best action
     entropy: np.ndarray        # float32, entropy of the masked distribution (nats)
     unmasked_top1_legal: np.ndarray  # bool, argmax of the RAW logits is a legal move
@@ -72,15 +72,33 @@ def h5_length(h5_path: str | Path, limit: int | None = None) -> int:
     return total if limit is None or limit <= 0 else min(total, limit)
 
 
-def model_predict_fn(model: torch.nn.Module, device: torch.device, use_amp: bool = False) -> PredictFn:
+def model_predict_fn(
+    model: torch.nn.Module,
+    device: torch.device,
+    use_amp: bool = False,
+    *,
+    zero_channels: tuple[int, ...] = (),
+) -> PredictFn:
     """Wrap a ChessPolicyResNet; returns its unmasked logits in float32.
 
     fp32 by default so a model scores identically on CPU and GPU; fp16 autocast
     (``use_amp``) is faster but can create ties and shift ranks.
+    ``zero_channels`` optionally zeroes selected input planes for channel-occlusion ablations.
     """
     amp = use_amp and device.type == "cuda"
+    expected_channels = getattr(model, "in_channels", None)
 
     def predict(x: torch.Tensor, legal_mask: torch.Tensor, phase: torch.Tensor) -> torch.Tensor:
+        if expected_channels is not None and x.shape[1] != expected_channels:
+            if expected_channels == 12 and x.shape[1] >= 12:
+                x = x[:, :12]
+            else:
+                raise ValueError(
+                    f"Input tensor has {x.shape[1]} channels, expected {expected_channels}"
+                )
+        if zero_channels:
+            x = x.clone()
+            x[:, list(zero_channels)] = 0.0
         with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=amp):
             logits = model(x)
         return logits.float()
@@ -94,8 +112,20 @@ def score_batch(
     y: torch.Tensor,
     legal_mask: torch.Tensor,
 ) -> dict[str, torch.Tensor]:
-    """Per-sample statistics of the legal-masked distribution."""
+    """Per-sample statistics of the legal-masked distribution.
+
+    Raises ``ValueError`` when a legal move has a NaN/inf logit: comparisons with
+    NaN are always False, so the rank of the played move would come out as 0 and
+    be counted as a Top-1 hit (Top-k = 100%, MRR = inf) instead of failing.
+    """
     logits = logits.float()
+    bad = legal_mask & ~torch.isfinite(logits)
+    if bad.any():
+        rows = bad.any(dim=1).nonzero().flatten()[:5].tolist()
+        raise ValueError(
+            f"Non-finite logits on legal moves in batch rows {rows} "
+            "(diverged checkpoint or fp16 overflow; retry without --amp)"
+        )
     masked = logits.masked_fill(~legal_mask, float("-inf"))
     logp = F.log_softmax(masked, dim=-1)
     logp_y = logp.gather(1, y.unsqueeze(1)).squeeze(1)
@@ -103,6 +133,9 @@ def score_batch(
     # so ties (count-based priors, low-precision logits) never inflate Top-k.
     rank_y = (logp >= logp_y.unsqueeze(1)).sum(dim=1)
     top_logp, top_ids = logp.topk(TOP_K, dim=-1)
+    # Positions with fewer than TOP_K legal moves: the tail of topk() is illegal
+    # (-inf) actions. Store -1 there so exported ids are never illegal moves.
+    top_ids = top_ids.masked_fill(torch.isneginf(top_logp), -1)
     plogp = torch.where(legal_mask, logp.exp() * logp, torch.zeros_like(logp))
     unmasked_top1 = logits.argmax(dim=-1)
     return {

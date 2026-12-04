@@ -17,6 +17,7 @@ import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from IT3160.data.ablations import encode_move_non_canonical
 from IT3160.data.action_encoding import encode_move
 from IT3160.data.storage import read_shard, verify_checksum
 from IT3160.data.tensor_export import PHASE_IDS
@@ -101,6 +102,7 @@ def load_meta(
     *,
     expected_y: np.ndarray | None = None,
     total_rows: int | None = None,
+    non_canonical: bool = False,
 ) -> dict[str, np.ndarray]:
     """Columns as numpy arrays (object dtype for strings), optionally re-indexed by ``rows``.
 
@@ -120,16 +122,22 @@ def load_meta(
             raise ValueError(f"Metadata {path} has {n} rows; requested row {int(rows.max())}")
         data = {name: values[rows] for name, values in data.items()}
     if expected_y is not None:
-        check_meta_labels(data, expected_y)
+        check_meta_labels(data, expected_y, non_canonical=non_canonical)
     return data
 
 
-def check_meta_labels(meta: dict[str, np.ndarray], y: np.ndarray) -> None:
+def check_meta_labels(
+    meta: dict[str, np.ndarray],
+    y: np.ndarray,
+    *,
+    non_canonical: bool = False,
+) -> None:
     """Raise unless every (fen, move_uci) encodes to the matching label in ``y``."""
     if len(meta["fen"]) != len(y):
         raise ValueError(f"Metadata has {len(meta['fen'])} rows, predictions have {len(y)}")
+    encoder = encode_move_non_canonical if non_canonical else encode_move
     for i, (fen, uci) in enumerate(zip(meta["fen"], meta["move_uci"])):
-        action = encode_move(chess.Board(fen), chess.Move.from_uci(uci))
+        action = encoder(chess.Board(fen), chess.Move.from_uci(uci))
         if action != int(y[i]):
             raise ValueError(
                 f"Metadata row {int(meta['row_idx'][i])} ({uci}) encodes to action {action}, "

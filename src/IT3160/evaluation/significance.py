@@ -91,7 +91,8 @@ def mcnemar_test(correct_a: np.ndarray, correct_b: np.ndarray, exact_limit: int 
         tail = math.exp(peak) * sum(math.exp(t - peak) for t in log_terms)
         p_value, method, statistic = min(1.0, 2.0 * tail), "exact", float(k)
     else:
-        statistic = (abs(only_a - only_b) - 1) ** 2 / discordant
+        # Continuity correction never pushes |b - c| below 0 (b == c must give 0).
+        statistic = max(abs(only_a - only_b) - 1, 0) ** 2 / discordant
         p_value, method = math.erfc(math.sqrt(statistic / 2.0)), "chi2_cc"
     return {
         "only_a_correct": only_a,

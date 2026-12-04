@@ -52,6 +52,8 @@ def summarize(predictions: Predictions) -> dict:
     n = len(predictions)
     if n == 0:
         return {"samples": 0}
+    if int(predictions.rank_y.min()) < 1:
+        raise ValueError("rank_y < 1: predictions contain non-finite scores (see score_batch)")
     rank = predictions.rank_y.astype(np.float64)
     confidence = np.exp(predictions.top1_logp.astype(np.float64))
     correct = predictions.rank_y == 1

@@ -277,3 +277,84 @@ def test_scripts_end_to_end(exported_split, tmp_path, monkeypatch):
                          "--out", str(tmp_path / "cmp")]) == 0
     comparison = json.loads((tmp_path / "cmp" / "comparison.json").read_text(encoding="utf-8"))
     assert len(comparison["paired_vs_reference"]) == 2 * 4
+
+
+# --- Regression tests for the review fixes (2026-11-16) ---------------------
+
+
+def test_non_finite_logits_raise_instead_of_counting_as_hits():
+    logits = torch.zeros(2, 4672)
+    logits[1, 0] = float("nan")  # played move of row 1 has a NaN logit
+    mask = torch.zeros(2, 4672, dtype=torch.bool)
+    mask[:, :3] = True
+    with pytest.raises(ValueError, match="Non-finite"):
+        score_batch(logits, torch.tensor([0, 0]), mask)
+    # Non-finite values on ILLEGAL moves are masked out and harmless.
+    logits = torch.zeros(1, 4672)
+    logits[0, 100] = float("nan")
+    mask = torch.zeros(1, 4672, dtype=torch.bool)
+    mask[0, :3] = True
+    assert score_batch(logits, torch.tensor([0]), mask)["rank_y"].item() == 3
+
+
+def test_summarize_rejects_rank_zero():
+    predictions = summary_predictions(np.array([5, 5], np.int16))
+    predictions.rank_y[0] = 0
+    with pytest.raises(ValueError, match="rank_y"):
+        summarize(predictions)
+
+
+def test_top_ids_past_n_legal_are_minus_one():
+    logits = torch.randn(1, 4672)
+    mask = torch.zeros(1, 4672, dtype=torch.bool)
+    mask[0, [11, 42]] = True
+    top = score_batch(logits, torch.tensor([11]), mask)["top_ids"][0].tolist()
+    assert sorted(top[:2]) == [11, 42] and top[2:] == [-1, -1, -1]
+
+
+def test_mcnemar_balanced_discordant_gives_zero_statistic():
+    a = np.r_[np.ones(800, bool), np.zeros(800, bool)]
+    b = ~a  # 800 vs 800 discordant -> chi2 branch, |b - c| = 0
+    result = mcnemar_test(a, b)
+    assert result["method"] == "chi2_cc"
+    assert result["statistic"] == 0.0 and result["p_value"] == 1.0
+
+
+def test_elo_bins_half_point_boundaries():
+    white = np.array([2399.0, 2400.0, 2599.0, 2799.0, 2800.0])
+    black = np.array([2400.0, 2400.0, 2600.0, 2800.0, 2800.0])
+    # means: 2399.5, 2400, 2599.5, 2799.5, 2800
+    assert list(elo_bins(white, black)) == ["<2400", "2400-2599", "2400-2599", "2600-2799", ">=2800"]
+
+
+def test_evaluate_limit_run_does_not_overwrite_full_results(exported_split, tmp_path, monkeypatch):
+    h5_path, _, _ = exported_split
+    monkeypatch.syspath_prepend(str(SCRIPTS))
+    sys.modules.pop("evaluate", None)
+    import evaluate
+
+    checkpoint = tmp_path / "m" / "best_model.pt"
+    checkpoint.parent.mkdir()
+    torch.save({"epoch": 1, "model_state_dict": tiny_model().state_dict()}, checkpoint)
+    base = ["--checkpoint", str(checkpoint), "--data", str(h5_path), "--bootstrap", "0", "--device", "cpu"]
+    assert evaluate.main(base) == 0
+    full = tmp_path / "m" / "eval" / "best_model__test"
+    full_metrics = (full / "metrics.json").read_text(encoding="utf-8")
+
+    assert evaluate.main(base + ["--limit", "5"]) == 0
+    assert (tmp_path / "m" / "eval" / "best_model__test__limit5" / "metrics.json").is_file()
+    assert (full / "metrics.json").read_text(encoding="utf-8") == full_metrics
+
+    assert evaluate.main(base) == 2  # refuses to silently replace existing results
+    assert evaluate.main(base + ["--overwrite"]) == 0
+
+
+def test_evaluate_defaults_are_repo_anchored(monkeypatch, tmp_path):
+    monkeypatch.syspath_prepend(str(SCRIPTS))
+    sys.modules.pop("evaluate", None)
+    import evaluate
+
+    monkeypatch.chdir(tmp_path)
+    args = evaluate.parse_args(["--baseline", "random"])
+    assert Path(args.data).is_absolute() and Path(args.train_path).is_absolute()
+    assert Path(args.data).parts[-4:] == ("data", "tensors", "official-v1", "test.h5")
