@@ -13,15 +13,19 @@ Running a policy
     meta         per-row FEN / move / Elo / game id, checked against the HDF5 labels
 Analysing predictions
     metrics      NLL, Top-k, rank, calibration; overall and per phase
-    slices       results by move type, piece, legal-move count, ply, Elo
+    slices       results by move type, piece, side to move, legal-move count, ply, Elo
     significance bootstrap confidence intervals (resampling whole games), McNemar
+    calibration  post-hoc temperature scaling and input channel occlusion ablations
+    stockfish    UCI Stockfish arena player + offline ACPL / WPL / blunder / sharpness benchmark
     runner       glue used by the scripts: evaluate one model, compare two
     report       Markdown tables
 Playing games
-    agent        pick a move for a ``chess.Board`` with a trained model
-    arena        matches between players, colour-swapped openings, Elo estimate, PGN
+    agent        pick a move for a ``chess.Board`` (supports 12/17/18-channel models)
+    arena        matches between players, tactical guard ablation, Elo estimate, PGN
 
-Scripts: ``scripts/export_meta.py``, ``evaluate.py``, ``compare.py``, ``play_match.py``.
+Scripts: ``scripts/export_meta.py``, ``evaluate.py``, ``compare.py``, ``play_match.py``,
+         ``run_elo_ladder.py``, ``eval_stockfish.py``, ``run_eval_ablations.py``,
+         ``run_experiment_matrix.py``, ``plot_results.py``.
 """
 
 from .inference import Predictions, load_predictions, run_inference, save_predictions
