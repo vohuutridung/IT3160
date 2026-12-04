@@ -221,6 +221,7 @@ __marimo__/
 /data/
 /tmp/
 /output/
+/tools/
 
 /checkpoints/
 
@@ -229,4 +230,5 @@ __marimo__/
 # Evaluation outputs: commit only small summaries (metrics.*, summary.json, games.pgn).
 /results/**/predictions.parquet
 /results/**/games.jsonl
+/results/**/sf_details.jsonl
 /results/**/*smoke*/

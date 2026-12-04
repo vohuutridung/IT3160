@@ -78,6 +78,62 @@ class GreedyMaterialPlayer:
         return [(move, 1.0 if score == best else 0.0) for score, _, move in scored]
 
 
+class TacticalGuardPlayer:
+    """1-ply ablation wrapper around a policy player.
+
+    Isolates how much arena performance / stalemate rate comes from lacking even
+    a single-ply terminal check:
+    - ``take_mate_in_1``: promotes any immediate checkmate to rank 1.
+    - ``avoid_stalemate``: demotes moves that immediately cause stalemate when
+      at least one non-stalemate legal move exists.
+    """
+
+    def __init__(
+        self,
+        base: Player,
+        name: str | None = None,
+        *,
+        take_mate_in_1: bool = True,
+        avoid_stalemate: bool = True,
+    ):
+        self.base = base
+        self.name = name or f"{base.name}+guard"
+        self.take_mate_in_1 = take_mate_in_1
+        self.avoid_stalemate = avoid_stalemate
+
+    def ranked_moves(self, board: chess.Board, rng: np.random.Generator) -> list[tuple[chess.Move, float]]:
+        ranked = self.base.ranked_moves(board, rng)
+        if not ranked:
+            return []
+        mates: list[tuple[chess.Move, float]] = []
+        normal: list[tuple[chess.Move, float]] = []
+        stalemates: list[tuple[chess.Move, float]] = []
+        for move, weight in ranked:
+            board.push(move)
+            is_mate = board.is_checkmate()
+            is_stale = board.is_stalemate()
+            board.pop()
+            if self.take_mate_in_1 and is_mate:
+                mates.append((move, weight))
+            elif self.avoid_stalemate and is_stale:
+                stalemates.append((move, weight))
+            else:
+                normal.append((move, weight))
+        if mates:
+            return [(m, 1.0) for m, _ in mates] + normal + stalemates
+        return normal + stalemates
+
+    def close(self) -> None:
+        close_player(self.base)
+
+
+def close_player(player: object) -> None:
+    """Safely close a player if it holds external resources (e.g. Stockfish UCI)."""
+    closer = getattr(player, "close", None)
+    if callable(closer):
+        closer()
+
+
 def select_move(
     player: Player,
     board: chess.Board,
