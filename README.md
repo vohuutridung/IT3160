@@ -196,6 +196,16 @@ python scripts/plot_results.py --out docs/images/charts --metrics ... --ablation
 
 Trên Windows: `run_test.bat`.
 
+**Kết quả chính của E1** (ResNet-16×256, chi tiết ở [`docs/EVALUATION_SUMMARY.md`](docs/EVALUATION_SUMMARY.md)):
+
+| Chỉ số | E1 | Smoke | Prior |
+| --- | ---: | ---: | ---: |
+| Top-1 trên 75.000 thế cờ test | **44,46%** | 27,21% | 9,47% |
+| NLL | **1,792** | 2,593 | 3,561 |
+| ACPL theo Stockfish 19 (3.000 thế cờ; người chơi 38,8) | **81,9** | 202,0 | 279,9 |
+| Tỉ lệ lỗi nặng ≥ 200 cp (người chơi 4,93%) | **11,87%** | 29,10% | 40,77% |
+| Elo ước lượng neo theo Stockfish | **~1.382** | — | — |
+
 ## Kiểm thử
 
 ```bash

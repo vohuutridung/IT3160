@@ -1,0 +1,32 @@
+{
+  "player_a": "E1+guard",
+  "player_b": "sf_elo1500_t0.05",
+  "games": 20,
+  "openings": 10,
+  "a_wins": 3,
+  "draws": 0,
+  "a_losses": 17,
+  "a_score": 0.15,
+  "a_score_ci95": [
+    0.0003025272981092564,
+    0.29969747270189073
+  ],
+  "elo_diff": -301.33106666344463,
+  "elo_diff_ci95": [
+    -1407.6416102001842,
+    -147.4410452129322
+  ],
+  "a_as_white": {
+    "games": 10,
+    "score": 0.1
+  },
+  "a_as_black": {
+    "games": 10,
+    "score": 0.2
+  },
+  "terminations": {
+    "checkmate": 20
+  },
+  "mean_plies": 72.95,
+  "identical_pair_games": 0
+}

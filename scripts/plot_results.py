@@ -249,12 +249,85 @@ def plot_stockfish_acpl(sf_metrics: dict, out_path: Path, name: str = "Model") -
     out_path.write_text(_svg_wrap(w, h, "\n".join(parts) + "\n", f"Stockfish Average Centipawn Loss (ACPL) — {name}"), encoding="utf-8")
 
 
+def plot_calibration(ablations: dict, out_path: Path, reliability: list[dict] | None = None) -> None:
+    """Left: reliability diagram (raw model, optional). Right: ECE before/after temperature scaling by phase."""
+    cal = ablations.get("calibration") or {}
+    raw, scaled = cal.get("test_raw") or {}, cal.get("test_scaled") or {}
+    if not raw or not scaled:
+        return
+    temp = (cal.get("fit") or {}).get("best_temperature")
+    w, h = 900, 420
+    top, bottom = 70, 62
+    ph = h - top - bottom
+    parts = []
+
+    # Left panel: reliability diagram
+    lx0, lw = 70, 300
+    parts.append(f'  <text x="{lx0 + lw / 2:.1f}" y="56" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2937">Reliability (raw, T = 1)</text>')
+    for tick in (0, 25, 50, 75, 100):
+        y = top + ph * (1 - tick / 100.0)
+        x = lx0 + lw * tick / 100.0
+        parts.append(f'  <line x1="{lx0}" y1="{y:.1f}" x2="{lx0 + lw}" y2="{y:.1f}" stroke="#e5e7eb" stroke-width="1"/>')
+        parts.append(f'  <text x="{lx0 - 8}" y="{y + 4:.1f}" text-anchor="end" font-size="10.5" fill="#4b5563">{tick}%</text>')
+        parts.append(f'  <text x="{x:.1f}" y="{top + ph + 16:.1f}" text-anchor="middle" font-size="10.5" fill="#4b5563">{tick}%</text>')
+    parts.append(f'  <line x1="{lx0}" y1="{top + ph}" x2="{lx0 + lw}" y2="{top}" stroke="#9ca3af" stroke-dasharray="4 4" stroke-width="1.2"/>')
+    parts.append(f'  <text x="{lx0 + lw / 2:.1f}" y="{h - 22}" text-anchor="middle" font-size="11" fill="#374151">Confidence</text>')
+    parts.append(f'  <text x="18" y="{top + ph / 2:.1f}" text-anchor="middle" font-size="11" fill="#374151" transform="rotate(-90 18 {top + ph / 2:.1f})">Accuracy</text>')
+    if reliability:
+        pts = [b for b in reliability if b.get("count")]
+        total = sum(b["count"] for b in pts) or 1
+        coords = []
+        for b in pts:
+            x = lx0 + lw * b["confidence"]
+            y = top + ph * (1 - b["accuracy"])
+            r = 2.5 + 7.0 * math.sqrt(b["count"] / total)
+            coords.append(f"{x:.1f},{y:.1f}")
+            parts.append(f'  <circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="#2563eb" fill-opacity="0.75"/>')
+        if len(coords) > 1:
+            parts.append(f'  <polyline points="{" ".join(coords)}" fill="none" stroke="#2563eb" stroke-width="1.6"/>')
+
+    # Right panel: ECE before/after by phase
+    rx0, rw = 470, 400
+    groups = ["overall", "opening", "middlegame", "endgame"]
+    labels = ["Overall", "Opening", "Middlegame", "Endgame"]
+    ece_max = max([1.0] + [float(raw.get(g, {}).get("ece", 0.0)) for g in groups] + [float(scaled.get(g, {}).get("ece", 0.0)) for g in groups])
+    y_max = math.ceil(ece_max / 2.0) * 2.0
+    title = "ECE before / after temperature scaling" + (f" (T* = {temp:.3f})" if temp else "")
+    parts.append(f'  <text x="{rx0 + rw / 2:.1f}" y="56" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2937">{escape(title)}</text>')
+    step = max(1, int(y_max // 4))
+    for tick in range(0, int(y_max) + 1, step):
+        y = top + ph * (1 - tick / y_max)
+        parts.append(f'  <line x1="{rx0}" y1="{y:.1f}" x2="{rx0 + rw}" y2="{y:.1f}" stroke="#e5e7eb" stroke-width="1"/>')
+        parts.append(f'  <text x="{rx0 - 8}" y="{y + 4:.1f}" text-anchor="end" font-size="10.5" fill="#4b5563">{tick}%</text>')
+    parts.append(f'  <line x1="{rx0}" y1="{top + ph}" x2="{rx0 + rw}" y2="{top + ph}" stroke="#374151" stroke-width="1.2"/>')
+    gw = rw / len(groups)
+    bw = min(34.0, gw * 0.34)
+    for gi, (g, lbl) in enumerate(zip(groups, labels)):
+        cx = rx0 + (gi + 0.5) * gw
+        parts.append(f'  <text x="{cx:.1f}" y="{top + ph + 16:.1f}" text-anchor="middle" font-size="11" fill="#1f2937">{lbl}</text>')
+        for k, (src, col) in enumerate(((raw, "#dc2626"), (scaled, "#16a34a"))):
+            val = float(src.get(g, {}).get("ece", 0.0))
+            bx = cx - bw + k * bw
+            bh = ph * val / y_max
+            parts.append(f'  <rect x="{bx + 1:.1f}" y="{top + ph - bh:.1f}" width="{bw - 2:.1f}" height="{bh:.1f}" rx="2" fill="{col}"/>')
+            parts.append(f'  <text x="{bx + bw / 2:.1f}" y="{top + ph - bh - 4:.1f}" text-anchor="middle" font-size="9.5" fill="#374151">{val:.1f}</text>')
+    ly = h - 26
+    parts.append(f'  <rect x="{rx0 + 90}" y="{ly - 10}" width="12" height="12" rx="2" fill="#dc2626"/>')
+    parts.append(f'  <text x="{rx0 + 107}" y="{ly}" font-size="11" fill="#1f2937">Raw (T = 1)</text>')
+    parts.append(f'  <rect x="{rx0 + 200}" y="{ly - 10}" width="12" height="12" rx="2" fill="#16a34a"/>')
+    parts.append(f'  <text x="{rx0 + 217}" y="{ly}" font-size="11" fill="#1f2937">Scaled (T*)</text>')
+
+    out_path.write_text(_svg_wrap(w, h, "\n".join(parts) + "\n", f"Calibration — {ablations.get('name', '')}"), encoding="utf-8")
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", required=True, help="Output directory for SVG charts")
     parser.add_argument("--metrics", nargs="*", default=[],
                         help="Label=path/to/metrics.json entries for phase comparison chart")
     parser.add_argument("--ablations", default=None, help="Path to ablations_summary.json")
+    parser.add_argument("--reliability", default=None,
+                        help="metrics.json whose reliability bins are drawn in the calibration chart")
     parser.add_argument("--ladder", default=None, help="Path to ladder_summary.json")
     parser.add_argument("--stockfish", default=None, help="Path to sf_metrics.json")
     parser.add_argument("--sf-name", default="Model")
@@ -281,6 +354,14 @@ def main(argv=None) -> int:
             target = out_dir / "channel_occlusion.svg"
             plot_channel_occlusion(abl, target)
             written.append(target)
+        if abl.get("calibration"):
+            bins = None
+            if args.reliability:
+                bins = json.loads(Path(args.reliability).read_text(encoding="utf-8")).get("reliability")
+            target = out_dir / "calibration.svg"
+            plot_calibration(abl, target, bins)
+            if target.exists():
+                written.append(target)
         if abl.get("decoding"):
             target = out_dir / "arena_decoding.svg"
             plot_arena_decoding(abl, target)

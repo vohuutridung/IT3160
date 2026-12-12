@@ -118,9 +118,24 @@ với các nước hợp lệ nhưng hiếm gặp, và bị phạt nặng ở NL
 | Smoke vs random (50 ván) | +25 =24 −1 · Elo +182 [+121, +254] · **23 ván stalemate** |
 | Smoke vs greedy (50 ván) | +11 =32 −7 · Elo +28 [−33, +91] |
 
-**Quan sát:** model hay tự đưa ván cờ vào thế đối phương hết nước khi đang thắng áp đảo. Đây là hạn chế
-của cách "một lần suy luận, không tìm kiếm": model bắt chước nước đi mạnh nhưng không kiểm tra hệ quả
-của nước đi. Cần theo dõi chỉ số này với E1 và E2.
+**Mô hình chính thức E1** (ResNet-16×256, `official-v1`, checkpoint Epoch 5; đánh giá trên CPU):
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| Offline trên 75.000 thế cờ test | NLL 1,792 · Top-1 **44,46%** [44,09; 44,80] · Top-3 72,67% · Top-5 83,88% |
+| Theo giai đoạn (Top-1) | khai cuộc 48,11% · trung cuộc 40,04% · tàn cuộc 45,22% |
+| So cặp với Smoke / Prior | ΔTop-1 +17,25 / +34,99 điểm, McNemar p ≈ 0 ở mọi giai đoạn |
+| Stockfish 19 trên 3.000 thế cờ | ACPL 81,9 (người chơi 38,8) · lỗi nặng ≥200 cp 11,87% (người chơi 4,93%) · 48,6% nước khác người chơi vẫn tốt (≤30 cp) |
+| Elo Ladder (20 ván/đối thủ) | random 100% · greedy 97,5% · SF Elo 1320 60% · SF Elo 1500 32,5% · SF depth 1 5% → Elo neo theo Stockfish ~**1.382** |
+| Hiệu chỉnh nhiệt độ | T* = 1,225 · ECE 8,35% → 1,09% · NLL 1,783 → 1,753 (15.000 thế cờ) |
+| Che kênh nhập thành | Top-1 khai cuộc −1,31 điểm, trung/tàn cuộc gần như không đổi |
+| 1-ply guard | vs greedy 97,5% → 100%; vs Stockfish 1320/1500 không cải thiện (45% / 15%, CI chồng nhau) |
+
+**Quan sát:** model smoke hay tự đưa ván cờ vào thế đối phương hết nước (stalemate) khi đang thắng; E1 đã
+giảm mạnh hiện tượng này (4 ván hòa bí trên 100 ván Elo Ladder). Điểm yếu còn lại của E1 là lỗi chiến
+thuật cần tính nhiều nước (lỗi nặng 31% ở thế bắt buộc), đúng hạn chế của cách "một lần suy luận, không tìm kiếm".
+Số liệu chi tiết: `results/e1__test/`, `results/compare_e1/`, `results/elo_ladder/e1_sf/`,
+`results/elo_ladder/e1_guard_sf/`, `results/ablations/e1/`; biểu đồ: `docs/images/charts_e1/`.
 
 ## 6. Bộ thí nghiệm mở rộng & Stockfish
 
@@ -140,5 +155,6 @@ Ngoài quy trình eval chính ở trên, codebase đã tích hợp đầy đủ 
 
 ## 7. Bước tiếp theo
 
-- Khi có `best_model.pt` của E1, E2 và các ablation: chạy `scripts/run_experiment_matrix.py --skip-train --with-stockfish --with-eval-ablations --with-ladder`.
-- Cho E1 đấu E2 (50 khai cuộc × 2 màu) và xuất biểu đồ bằng `scripts/plot_results.py` cho báo cáo W15.
+- E1 đã đánh giá đủ 3 lớp (offline, Stockfish, Elo Ladder) và các ablation không cần train lại.
+- Khi có `best_model.pt` của E2 và các ablation: chạy `scripts/run_experiment_matrix.py --skip-train --with-stockfish --with-eval-ablations --with-ladder`.
+- Cho E1 đấu E2 (50 khai cuộc × 2 màu) và tăng số ván Elo Ladder để thu hẹp khoảng tin cậy.
