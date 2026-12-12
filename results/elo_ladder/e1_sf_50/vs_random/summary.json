@@ -1,0 +1,33 @@
+{
+  "player_a": "E1",
+  "player_b": "random",
+  "games": 100,
+  "openings": 50,
+  "a_wins": 98,
+  "draws": 2,
+  "a_losses": 0,
+  "a_score": 0.99,
+  "a_score_ci95": [
+    0.9762828574404142,
+    1.0037171425595859
+  ],
+  "elo_diff": 798.2540778390188,
+  "elo_diff_ci95": [
+    645.8053198142184,
+    2399.999826281142
+  ],
+  "a_as_white": {
+    "games": 50,
+    "score": 0.98
+  },
+  "a_as_black": {
+    "games": 50,
+    "score": 1.0
+  },
+  "terminations": {
+    "checkmate": 98,
+    "stalemate": 2
+  },
+  "mean_plies": 41.46,
+  "identical_pair_games": 0
+}

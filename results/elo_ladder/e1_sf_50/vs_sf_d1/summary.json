@@ -1,0 +1,35 @@
+{
+  "player_a": "E1",
+  "player_b": "sf_d1",
+  "games": 100,
+  "openings": 50,
+  "a_wins": 4,
+  "draws": 19,
+  "a_losses": 77,
+  "a_score": 0.135,
+  "a_score_ci95": [
+    0.08608006541296281,
+    0.1839199345870372
+  ],
+  "elo_diff": -322.6729355879232,
+  "elo_diff_ci95": [
+    -410.4022247973476,
+    -258.84158622722464
+  ],
+  "a_as_white": {
+    "games": 50,
+    "score": 0.16
+  },
+  "a_as_black": {
+    "games": 50,
+    "score": 0.11
+  },
+  "terminations": {
+    "checkmate": 81,
+    "fifty_moves": 3,
+    "stalemate": 3,
+    "threefold_repetition": 13
+  },
+  "mean_plies": 90.65,
+  "identical_pair_games": 0
+}

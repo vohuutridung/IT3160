@@ -1,0 +1,213 @@
+{
+  "model": "E1",
+  "checkpoint": "checkpoints\\best_model.pt",
+  "model_config": {
+    "in_channels": 17,
+    "channels": 256,
+    "num_blocks": 16,
+    "policy_planes": 73
+  },
+  "tactical_guard": false,
+  "openings": 50,
+  "anchored_elo_estimate": 1278.2658989016813,
+  "matches": [
+    {
+      "spec": "random",
+      "opponent": "random",
+      "opponent_elo": null,
+      "summary": {
+        "player_a": "E1",
+        "player_b": "random",
+        "games": 100,
+        "openings": 50,
+        "a_wins": 98,
+        "draws": 2,
+        "a_losses": 0,
+        "a_score": 0.99,
+        "a_score_ci95": [
+          0.9762828574404142,
+          1.0037171425595859
+        ],
+        "elo_diff": 798.2540778390188,
+        "elo_diff_ci95": [
+          645.8053198142184,
+          2399.999826281142
+        ],
+        "a_as_white": {
+          "games": 50,
+          "score": 0.98
+        },
+        "a_as_black": {
+          "games": 50,
+          "score": 1.0
+        },
+        "terminations": {
+          "checkmate": 98,
+          "stalemate": 2
+        },
+        "mean_plies": 41.46,
+        "identical_pair_games": 0
+      }
+    },
+    {
+      "spec": "greedy",
+      "opponent": "greedy",
+      "opponent_elo": null,
+      "summary": {
+        "player_a": "E1",
+        "player_b": "greedy",
+        "games": 100,
+        "openings": 50,
+        "a_wins": 93,
+        "draws": 6,
+        "a_losses": 1,
+        "a_score": 0.96,
+        "a_score_ci95": [
+          0.9307671417750504,
+          0.9892328582249496
+        ],
+        "elo_diff": 552.0844966846421,
+        "elo_diff_ci95": [
+          451.4115127185292,
+          785.2792407138047
+        ],
+        "a_as_white": {
+          "games": 50,
+          "score": 0.98
+        },
+        "a_as_black": {
+          "games": 50,
+          "score": 0.94
+        },
+        "terminations": {
+          "checkmate": 94,
+          "stalemate": 5,
+          "threefold_repetition": 1
+        },
+        "mean_plies": 43.28,
+        "identical_pair_games": 0
+      }
+    },
+    {
+      "spec": "stockfish:depth=1",
+      "opponent": "sf_d1",
+      "opponent_elo": null,
+      "summary": {
+        "player_a": "E1",
+        "player_b": "sf_d1",
+        "games": 100,
+        "openings": 50,
+        "a_wins": 4,
+        "draws": 19,
+        "a_losses": 77,
+        "a_score": 0.135,
+        "a_score_ci95": [
+          0.08608006541296281,
+          0.1839199345870372
+        ],
+        "elo_diff": -322.6729355879232,
+        "elo_diff_ci95": [
+          -410.4022247973476,
+          -258.84158622722464
+        ],
+        "a_as_white": {
+          "games": 50,
+          "score": 0.16
+        },
+        "a_as_black": {
+          "games": 50,
+          "score": 0.11
+        },
+        "terminations": {
+          "checkmate": 81,
+          "fifty_moves": 3,
+          "stalemate": 3,
+          "threefold_repetition": 13
+        },
+        "mean_plies": 90.65,
+        "identical_pair_games": 0
+      }
+    },
+    {
+      "spec": "stockfish:elo=1320,time=0.05",
+      "opponent": "sf_elo1320_t0.05",
+      "opponent_elo": 1320,
+      "summary": {
+        "player_a": "E1",
+        "player_b": "sf_elo1320_t0.05",
+        "games": 100,
+        "openings": 50,
+        "a_wins": 34,
+        "draws": 14,
+        "a_losses": 52,
+        "a_score": 0.41,
+        "a_score_ci95": [
+          0.33757790392428566,
+          0.4824220960757143
+        ],
+        "elo_diff": -63.22726196896347,
+        "elo_diff_ci95": [
+          -117.10431932342549,
+          -12.219414461616394
+        ],
+        "a_as_white": {
+          "games": 50,
+          "score": 0.4
+        },
+        "a_as_black": {
+          "games": 50,
+          "score": 0.42
+        },
+        "terminations": {
+          "checkmate": 86,
+          "fifty_moves": 2,
+          "insufficient_material": 5,
+          "stalemate": 6,
+          "threefold_repetition": 1
+        },
+        "mean_plies": 94.96,
+        "identical_pair_games": 0
+      }
+    },
+    {
+      "spec": "stockfish:elo=1500,time=0.05",
+      "opponent": "sf_elo1500_t0.05",
+      "opponent_elo": 1500,
+      "summary": {
+        "player_a": "E1",
+        "player_b": "sf_elo1500_t0.05",
+        "games": 100,
+        "openings": 50,
+        "a_wins": 21,
+        "draws": 6,
+        "a_losses": 73,
+        "a_score": 0.24,
+        "a_score_ci95": [
+          0.16730777207981584,
+          0.31269222792018414
+        ],
+        "elo_diff": -200.24094022767414,
+        "elo_diff_ci95": [
+          -278.787358023259,
+          -136.81366724493554
+        ],
+        "a_as_white": {
+          "games": 50,
+          "score": 0.32
+        },
+        "a_as_black": {
+          "games": 50,
+          "score": 0.16
+        },
+        "terminations": {
+          "checkmate": 94,
+          "insufficient_material": 2,
+          "stalemate": 3,
+          "threefold_repetition": 1
+        },
+        "mean_plies": 82.53,
+        "identical_pair_games": 0
+      }
+    }
+  ]
+}
