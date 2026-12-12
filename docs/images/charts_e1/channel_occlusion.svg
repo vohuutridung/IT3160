@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 296" width="680" height="296" style="background:#ffffff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;">
+  <text x="340.0" y="28" text-anchor="middle" font-size="16" font-weight="600" fill="#111827">Input Channel Occlusion — E1</text>
+  <line x1="403.0" y1="56" x2="403.0" y2="256" stroke="#374151" stroke-width="1.2"/>
+  <text x="140" y="84" text-anchor="end" font-size="12" fill="#1f2937">no_castling</text>
+  <rect x="202.5" y="68" width="200.5" height="24" rx="3" fill="#dc2626"/>
+  <text x="411.0" y="84" font-size="11" fill="#374151">-0.41 pp (ΔNLL +0.0194)</text>
+  <text x="140" y="136" text-anchor="end" font-size="12" fill="#1f2937">no_en_passant</text>
+  <rect x="396.5" y="120" width="6.5" height="24" rx="3" fill="#dc2626"/>
+  <text x="411.0" y="136" font-size="11" fill="#374151">-0.01 pp (ΔNLL +0.0011)</text>
+  <text x="140" y="188" text-anchor="end" font-size="12" fill="#1f2937">no_aux_planes</text>
+  <rect x="196.0" y="172" width="207.0" height="24" rx="3" fill="#dc2626"/>
+  <text x="411.0" y="188" font-size="11" fill="#374151">-0.43 pp (ΔNLL +0.0206)</text>
+</svg>
