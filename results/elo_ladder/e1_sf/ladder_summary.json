@@ -1,0 +1,203 @@
+{
+  "model": "E1",
+  "checkpoint": "checkpoints\\best_model.pt",
+  "model_config": {
+    "in_channels": 17,
+    "channels": 256,
+    "num_blocks": 16,
+    "policy_planes": 73
+  },
+  "tactical_guard": false,
+  "openings": 10,
+  "anchored_elo_estimate": 1381.7341694407062,
+  "matches": [
+    {
+      "spec": "random",
+      "opponent": "random",
+      "opponent_elo": null,
+      "summary": {
+        "player_a": "E1",
+        "player_b": "random",
+        "games": 20,
+        "openings": 10,
+        "a_wins": 20,
+        "draws": 0,
+        "a_losses": 0,
+        "a_score": 1.0,
+        "a_score_ci95": [
+          1.0,
+          1.0
+        ],
+        "elo_diff": 2399.999826281142,
+        "elo_diff_ci95": [
+          2399.999826281142,
+          2399.999826281142
+        ],
+        "a_as_white": {
+          "games": 10,
+          "score": 1.0
+        },
+        "a_as_black": {
+          "games": 10,
+          "score": 1.0
+        },
+        "terminations": {
+          "checkmate": 20
+        },
+        "mean_plies": 35.6,
+        "identical_pair_games": 0
+      }
+    },
+    {
+      "spec": "greedy",
+      "opponent": "greedy",
+      "opponent_elo": null,
+      "summary": {
+        "player_a": "E1",
+        "player_b": "greedy",
+        "games": 20,
+        "openings": 10,
+        "a_wins": 19,
+        "draws": 1,
+        "a_losses": 0,
+        "a_score": 0.975,
+        "a_score_ci95": [
+          0.9259999999999999,
+          1.024
+        ],
+        "elo_diff": 636.4258428105987,
+        "elo_diff_ci95": [
+          438.951706780383,
+          2399.999826281142
+        ],
+        "a_as_white": {
+          "games": 10,
+          "score": 1.0
+        },
+        "a_as_black": {
+          "games": 10,
+          "score": 0.95
+        },
+        "terminations": {
+          "checkmate": 19,
+          "stalemate": 1
+        },
+        "mean_plies": 43.3,
+        "identical_pair_games": 0
+      }
+    },
+    {
+      "spec": "stockfish:depth=1",
+      "opponent": "sf_d1",
+      "opponent_elo": null,
+      "summary": {
+        "player_a": "E1",
+        "player_b": "sf_d1",
+        "games": 20,
+        "openings": 10,
+        "a_wins": 1,
+        "draws": 0,
+        "a_losses": 19,
+        "a_score": 0.05,
+        "a_score_ci95": [
+          -0.04799999999999999,
+          0.148
+        ],
+        "elo_diff": -511.50144038113154,
+        "elo_diff_ci95": [
+          -2399.9998262821205,
+          -304.0711517486971
+        ],
+        "a_as_white": {
+          "games": 10,
+          "score": 0.0
+        },
+        "a_as_black": {
+          "games": 10,
+          "score": 0.1
+        },
+        "terminations": {
+          "checkmate": 20
+        },
+        "mean_plies": 74.75,
+        "identical_pair_games": 0
+      }
+    },
+    {
+      "spec": "stockfish:elo=1320,time=0.05",
+      "opponent": "sf_elo1320_t0.05",
+      "opponent_elo": 1320,
+      "summary": {
+        "player_a": "E1",
+        "player_b": "sf_elo1320_t0.05",
+        "games": 20,
+        "openings": 10,
+        "a_wins": 11,
+        "draws": 2,
+        "a_losses": 7,
+        "a_score": 0.6,
+        "a_score_ci95": [
+          0.34486517725371596,
+          0.855134822746284
+        ],
+        "elo_diff": 70.43650362227247,
+        "elo_diff_ci95": [
+          -111.47253625089255,
+          308.4282359850537
+        ],
+        "a_as_white": {
+          "games": 10,
+          "score": 0.75
+        },
+        "a_as_black": {
+          "games": 10,
+          "score": 0.45
+        },
+        "terminations": {
+          "checkmate": 18,
+          "stalemate": 2
+        },
+        "mean_plies": 87.05,
+        "identical_pair_games": 0
+      }
+    },
+    {
+      "spec": "stockfish:elo=1500,time=0.05",
+      "opponent": "sf_elo1500_t0.05",
+      "opponent_elo": 1500,
+      "summary": {
+        "player_a": "E1",
+        "player_b": "sf_elo1500_t0.05",
+        "games": 20,
+        "openings": 10,
+        "a_wins": 6,
+        "draws": 1,
+        "a_losses": 13,
+        "a_score": 0.325,
+        "a_score_ci95": [
+          0.1177532335059912,
+          0.5322467664940088
+        ],
+        "elo_diff": -126.96816474086019,
+        "elo_diff_ci95": [
+          -349.8468934444578,
+          22.438493319583536
+        ],
+        "a_as_white": {
+          "games": 10,
+          "score": 0.3
+        },
+        "a_as_black": {
+          "games": 10,
+          "score": 0.35
+        },
+        "terminations": {
+          "checkmate": 19,
+          "stalemate": 1
+        },
+        "mean_plies": 76.55,
+        "identical_pair_games": 0
+      }
+    }
+  ]
+}

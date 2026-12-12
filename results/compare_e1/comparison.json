@@ -1,0 +1,374 @@
+{
+  "runs": {
+    "E1": "checkpoints\\eval\\best_model__test",
+    "Smoke": "runs\\smoke\\eval\\best_model__test",
+    "Prior": "results\\baselines\\prior__test"
+  },
+  "summaries": {
+    "E1": {
+      "overall": {
+        "samples": 75000,
+        "nll": 1.7922510404138872,
+        "top1": 44.458666666666666,
+        "top3": 72.66666666666667,
+        "top5": 83.87866666666667,
+        "mean_rank": 3.2676533333333335,
+        "median_rank": 2.0,
+        "mrr": 0.6129931556509746,
+        "mean_entropy": 1.4741330659269931,
+        "mean_confidence": 53.12912902041591,
+        "ece": 8.671216874350934,
+        "unmasked_illegal_top1": 99.86133333333333,
+        "mean_legal_moves": 29.55728
+      },
+      "opening": {
+        "samples": 25000,
+        "nll": 1.6413722703591827,
+        "top1": 48.108000000000004,
+        "top3": 76.788,
+        "top5": 87.516,
+        "mean_rank": 2.82548,
+        "median_rank": 2.0,
+        "mrr": 0.6473270075867715,
+        "mean_entropy": 1.39381647388915,
+        "mean_confidence": 55.07228177322464,
+        "ece": 6.96428177322464,
+        "unmasked_illegal_top1": 99.968,
+        "mean_legal_moves": 35.3852
+      },
+      "middlegame": {
+        "samples": 25000,
+        "nll": 2.0231676995140373,
+        "top1": 40.044000000000004,
+        "top3": 67.304,
+        "top5": 78.916,
+        "mean_rank": 3.93552,
+        "median_rank": 2.0,
+        "mrr": 0.5694204070599389,
+        "mean_entropy": 1.5865486052043865,
+        "mean_confidence": 51.17609622641842,
+        "ece": 11.132096226418419,
+        "unmasked_illegal_top1": 99.848,
+        "mean_legal_moves": 34.66996
+      },
+      "endgame": {
+        "samples": 25000,
+        "nll": 1.7122131513684418,
+        "top1": 45.224,
+        "top3": 73.908,
+        "top5": 85.20400000000001,
+        "mean_rank": 3.04196,
+        "median_rank": 2.0,
+        "mrr": 0.6222320523062133,
+        "mean_entropy": 1.442034118687443,
+        "mean_confidence": 53.13900906160467,
+        "ece": 7.920119356756285,
+        "unmasked_illegal_top1": 99.768,
+        "mean_legal_moves": 18.61668
+      }
+    },
+    "Smoke": {
+      "overall": {
+        "samples": 75000,
+        "nll": 2.5930101259202947,
+        "top1": 27.213333333333335,
+        "top3": 49.60933333333333,
+        "top5": 61.228,
+        "mean_rank": 6.801866666666666,
+        "median_rank": 4.0,
+        "mrr": 0.4314755013630573,
+        "mean_entropy": 2.5052252635987506,
+        "mean_confidence": 29.956838381553798,
+        "ece": 2.8237269826090046,
+        "unmasked_illegal_top1": 98.668,
+        "mean_legal_moves": 29.55728
+      },
+      "opening": {
+        "samples": 25000,
+        "nll": 2.601450374538498,
+        "top1": 29.671999999999997,
+        "top3": 53.815999999999995,
+        "top5": 65.58800000000001,
+        "mean_rank": 6.14792,
+        "median_rank": 3.0,
+        "mrr": 0.46130456178097884,
+        "mean_entropy": 2.5325266418937997,
+        "mean_confidence": 31.44699992537408,
+        "ece": 3.1572386865955386,
+        "unmasked_illegal_top1": 99.28399999999999,
+        "mean_legal_moves": 35.3852
+      },
+      "middlegame": {
+        "samples": 25000,
+        "nll": 2.852306980556813,
+        "top1": 23.208000000000002,
+        "top3": 42.58,
+        "top5": 53.152,
+        "mean_rank": 8.64156,
+        "median_rank": 5.0,
+        "mrr": 0.37869656572447374,
+        "mean_entropy": 2.727854016061488,
+        "mean_confidence": 26.97868058782506,
+        "ece": 3.7706805878250633,
+        "unmasked_illegal_top1": 98.368,
+        "mean_legal_moves": 34.66996
+      },
+      "endgame": {
+        "samples": 25000,
+        "nll": 2.3252730226655722,
+        "top1": 28.76,
+        "top3": 52.432,
+        "top5": 64.944,
+        "mean_rank": 5.61612,
+        "median_rank": 3.0,
+        "mrr": 0.45442537658371934,
+        "mean_entropy": 2.2552951328409647,
+        "mean_confidence": 31.44483463146225,
+        "ece": 2.7537137898754196,
+        "unmasked_illegal_top1": 98.35199999999999,
+        "mean_legal_moves": 18.61668
+      }
+    },
+    "Prior": {
+      "overall": {
+        "samples": 75000,
+        "nll": 3.560650714944154,
+        "top1": 9.468,
+        "top3": 21.256,
+        "top5": 31.045333333333335,
+        "mean_rank": 13.30912,
+        "median_rank": 11.0,
+        "mrr": 0.2166087563343955,
+        "mean_entropy": 2.7809263251522185,
+        "mean_confidence": 16.612232213460835,
+        "ece": 7.144232213460835,
+        "unmasked_illegal_top1": 75.968,
+        "mean_legal_moves": 29.55728
+      },
+      "opening": {
+        "samples": 25000,
+        "nll": 3.6678157052364946,
+        "top1": 11.700000000000001,
+        "top3": 22.900000000000002,
+        "top5": 33.06,
+        "mean_rank": 13.19584,
+        "median_rank": 11.0,
+        "mrr": 0.23415833037880115,
+        "mean_entropy": 3.0245578090709446,
+        "mean_confidence": 13.036319448596556,
+        "ece": 1.336319448596556,
+        "unmasked_illegal_top1": 81.28,
+        "mean_legal_moves": 35.3852
+      },
+      "middlegame": {
+        "samples": 25000,
+        "nll": 3.9377013799968363,
+        "top1": 4.62,
+        "top3": 11.464,
+        "top5": 17.408,
+        "mean_rank": 17.80364,
+        "median_rank": 17.0,
+        "mrr": 0.13980350780191136,
+        "mean_entropy": 3.049535678255856,
+        "mean_confidence": 12.38558349616005,
+        "ece": 7.76558349616005,
+        "unmasked_illegal_top1": 53.496,
+        "mean_legal_moves": 34.66996
+      },
+      "endgame": {
+        "samples": 25000,
+        "nll": 3.0764350595991314,
+        "top1": 12.084,
+        "top3": 29.404000000000003,
+        "top5": 42.668,
+        "mean_rank": 8.92788,
+        "median_rank": 7.0,
+        "mrr": 0.27586443082247397,
+        "mean_entropy": 2.2686854881298544,
+        "mean_confidence": 24.414793695625896,
+        "ece": 12.330793695625895,
+        "unmasked_illegal_top1": 93.128,
+        "mean_legal_moves": 18.61668
+      }
+    }
+  },
+  "paired_vs_reference": [
+    {
+      "reference": "E1",
+      "model": "Smoke",
+      "group": "overall",
+      "delta_top1": {
+        "estimate": -17.245333333333335,
+        "low": -17.620389666051864,
+        "high": -16.867715880534245
+      },
+      "delta_nll": {
+        "estimate": 0.8007590855064073,
+        "low": 0.7872479358212556,
+        "high": 0.8148203788117104
+      },
+      "mcnemar": {
+        "only_a_correct": 5441,
+        "only_b_correct": 18375,
+        "statistic": 7023.114250923749,
+        "p_value": 0.0,
+        "method": "chi2_cc"
+      }
+    },
+    {
+      "reference": "E1",
+      "model": "Smoke",
+      "group": "opening",
+      "delta_top1": {
+        "estimate": -18.436,
+        "low": -19.0762,
+        "high": -17.732
+      },
+      "delta_nll": {
+        "estimate": 0.9600781041793153,
+        "low": 0.9285460382579547,
+        "high": 0.9953398089717121
+      },
+      "mcnemar": {
+        "only_a_correct": 1853,
+        "only_b_correct": 6462,
+        "statistic": 2553.6577269993986,
+        "p_value": 0.0,
+        "method": "chi2_cc"
+      }
+    },
+    {
+      "reference": "E1",
+      "model": "Smoke",
+      "group": "middlegame",
+      "delta_top1": {
+        "estimate": -16.836,
+        "low": -17.5081,
+        "high": -16.1639
+      },
+      "delta_nll": {
+        "estimate": 0.8291392810427761,
+        "low": 0.8097975389095474,
+        "high": 0.849077650671339
+      },
+      "mcnemar": {
+        "only_a_correct": 1744,
+        "only_b_correct": 5953,
+        "statistic": 2300.5409899961023,
+        "p_value": 0.0,
+        "method": "chi2_cc"
+      }
+    },
+    {
+      "reference": "E1",
+      "model": "Smoke",
+      "group": "endgame",
+      "delta_top1": {
+        "estimate": -16.464,
+        "low": -17.0763,
+        "high": -15.8198
+      },
+      "delta_nll": {
+        "estimate": 0.6130598712971307,
+        "low": 0.5956764013644381,
+        "high": 0.6282736476665551
+      },
+      "mcnemar": {
+        "only_a_correct": 1844,
+        "only_b_correct": 5960,
+        "statistic": 2169.8135571501793,
+        "p_value": 0.0,
+        "method": "chi2_cc"
+      }
+    },
+    {
+      "reference": "E1",
+      "model": "Prior",
+      "group": "overall",
+      "delta_top1": {
+        "estimate": -34.99066666666667,
+        "low": -35.36846794178526,
+        "high": -34.61646926149091
+      },
+      "delta_nll": {
+        "estimate": 1.7683996745302668,
+        "low": 1.754269841591179,
+        "high": 1.78210153522226
+      },
+      "mcnemar": {
+        "only_a_correct": 2559,
+        "only_b_correct": 28802,
+        "statistic": 21958.565224323203,
+        "p_value": 0.0,
+        "method": "chi2_cc"
+      }
+    },
+    {
+      "reference": "E1",
+      "model": "Prior",
+      "group": "opening",
+      "delta_top1": {
+        "estimate": -36.408,
+        "low": -37.100100000000005,
+        "high": -35.671899999999994
+      },
+      "delta_nll": {
+        "estimate": 2.026443434877312,
+        "low": 2.001198060365523,
+        "high": 2.0540795155116247
+      },
+      "mcnemar": {
+        "only_a_correct": 929,
+        "only_b_correct": 10031,
+        "statistic": 7557.317609489051,
+        "p_value": 0.0,
+        "method": "chi2_cc"
+      }
+    },
+    {
+      "reference": "E1",
+      "model": "Prior",
+      "group": "middlegame",
+      "delta_top1": {
+        "estimate": -35.424,
+        "low": -36.052,
+        "high": -34.771499999999996
+      },
+      "delta_nll": {
+        "estimate": 1.914533680482799,
+        "low": 1.889119376116981,
+        "high": 1.9391775903471724
+      },
+      "mcnemar": {
+        "only_a_correct": 476,
+        "only_b_correct": 9332,
+        "statistic": 7994.598796900489,
+        "p_value": 0.0,
+        "method": "chi2_cc"
+      }
+    },
+    {
+      "reference": "E1",
+      "model": "Prior",
+      "group": "endgame",
+      "delta_top1": {
+        "estimate": -33.14,
+        "low": -33.776300000000006,
+        "high": -32.4278
+      },
+      "delta_nll": {
+        "estimate": 1.3642219082306897,
+        "low": 1.3410079843017357,
+        "high": 1.3852609762171146
+      },
+      "mcnemar": {
+        "only_a_correct": 1154,
+        "only_b_correct": 9439,
+        "statistic": 6478.3022750873215,
+        "p_value": 0.0,
+        "method": "chi2_cc"
+      }
+    }
+  ],
+  "ci_resampling": "game"
+}

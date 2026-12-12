@@ -1,0 +1,33 @@
+{
+  "player_a": "E1",
+  "player_b": "sf_elo1320_t0.05",
+  "games": 20,
+  "openings": 10,
+  "a_wins": 11,
+  "draws": 2,
+  "a_losses": 7,
+  "a_score": 0.6,
+  "a_score_ci95": [
+    0.34486517725371596,
+    0.855134822746284
+  ],
+  "elo_diff": 70.43650362227247,
+  "elo_diff_ci95": [
+    -111.47253625089255,
+    308.4282359850537
+  ],
+  "a_as_white": {
+    "games": 10,
+    "score": 0.75
+  },
+  "a_as_black": {
+    "games": 10,
+    "score": 0.45
+  },
+  "terminations": {
+    "checkmate": 18,
+    "stalemate": 2
+  },
+  "mean_plies": 87.05,
+  "identical_pair_games": 0
+}

@@ -1,0 +1,33 @@
+{
+  "player_a": "E1",
+  "player_b": "greedy",
+  "games": 20,
+  "openings": 10,
+  "a_wins": 19,
+  "draws": 1,
+  "a_losses": 0,
+  "a_score": 0.975,
+  "a_score_ci95": [
+    0.9259999999999999,
+    1.024
+  ],
+  "elo_diff": 636.4258428105987,
+  "elo_diff_ci95": [
+    438.951706780383,
+    2399.999826281142
+  ],
+  "a_as_white": {
+    "games": 10,
+    "score": 1.0
+  },
+  "a_as_black": {
+    "games": 10,
+    "score": 0.95
+  },
+  "terminations": {
+    "checkmate": 19,
+    "stalemate": 1
+  },
+  "mean_plies": 43.3,
+  "identical_pair_games": 0
+}

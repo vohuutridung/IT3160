@@ -1,0 +1,279 @@
+[Event "IT3160 arena"]
+[Site "local"]
+[Date "????.??.??"]
+[Round "1"]
+[White "E1"]
+[Black "random"]
+[Result "1-0"]
+[FEN "r1b1kb1r/pp2pppp/1qn2n2/1B1p4/3P4/2N2P2/PPP3PP/R1BQK1NR w KQkq - 0 1"]
+[SetUp "1"]
+[Termination "checkmate"]
+[PlyCount "19"]
+
+1. Nge2 Qxd4 2. Nxd4 Kd7 3. Be3 h5 4. Qd2 a5 5. O-O-O Ne8 6. Nxd5 Kd6 7. Nb6 Bg4 8. Nxc6+ Kc7 9. Nxa8+ Kc8 10. Qd8# 1-0
+
+[Event "IT3160 arena"]
+[Site "local"]
+[Date "????.??.??"]
+[Round "2"]
+[White "random"]
+[Black "E1"]
+[Result "0-1"]
+[FEN "r1b1kb1r/pp2pppp/1qn2n2/1B1p4/3P4/2N2P2/PPP3PP/R1BQK1NR w KQkq - 0 1"]
+[SetUp "1"]
+[Termination "checkmate"]
+[PlyCount "48"]
+
+1. b4 a6 2. Qd2 axb5 3. Qd1 Nxb4 4. Bf4 Bf5 5. Nce2 e6 6. Qb1 Nxc2+ 7. Kf1 Nxa1 8. Qb2 Nc2 9. Qc3 b4 10. Kf2 bxc3 11. Kg3 Bb4 12. Be3 Nxe3 13. Kh4 Nxg2+ 14. Kg3 Ne3 15. Kf4 Ng2+ 16. Kg3 Ne3 17. a3 Rxa3 18. Nf4 c2 19. Ngh3 Qxd4 20. Ng2 Bd2 21. Ng5 c1=Q 22. Rf1 Qxf1 23. Nxe3 Qxe3 24. Kh4 Qf4# 0-1
+
+[Event "IT3160 arena"]
+[Site "local"]
+[Date "????.??.??"]
+[Round "3"]
+[White "E1"]
+[Black "random"]
+[Result "1-0"]
+[FEN "r1bq1rk1/pppnppbp/3p1np1/8/3PP3/2NB1N2/PPP2PPP/R1BQ1RK1 w - - 0 1"]
+[SetUp "1"]
+[Termination "checkmate"]
+[PlyCount "27"]
+
+1. Re1 Nh5 2. Bg5 c5 3. d5 Rb8 4. a4 Qe8 5. Qd2 Bh6 6. Bxh6 c4 7. Bxc4 g5 8. Qxg5+ Ng7 9. Nh4 f5 10. Nxf5 e5 11. dxe6 Qxe6 12. Bxe6+ Rf7 13. Bxf7+ Kh8 14. Bxg7# 1-0
+
+[Event "IT3160 arena"]
+[Site "local"]
+[Date "????.??.??"]
+[Round "4"]
+[White "random"]
+[Black "E1"]
+[Result "0-1"]
+[FEN "r1bq1rk1/pppnppbp/3p1np1/8/3PP3/2NB1N2/PPP2PPP/R1BQ1RK1 w - - 0 1"]
+[SetUp "1"]
+[Termination "checkmate"]
+[PlyCount "32"]
+
+1. h3 e5 2. Be2 exd4 3. Rb1 dxc3 4. Nd2 cxd2 5. Kh1 dxc1=Q 6. Bd3 Qxd1 7. f3 Qd2 8. Kh2 Ne5 9. Rf2 Qxf2 10. b3 Nxf3+ 11. Kh1 Nh4 12. Rb2 Nh5 13. Rb1 Be5 14. a3 Ng3+ 15. Kh2 Qg5 16. Rc1 Qxg2# 0-1
+
+[Event "IT3160 arena"]
+[Site "local"]
+[Date "????.??.??"]
+[Round "5"]
+[White "E1"]
+[Black "random"]
+[Result "1-0"]
+[FEN "r1bqk1nr/ppp2pbp/2np2p1/8/2PpP3/2N1B3/PP2NPPP/R2QKB1R w KQkq - 0 1"]
+[SetUp "1"]
+[Termination "checkmate"]
+[PlyCount "63"]
+
+1. Nxd4 Be6 2. Be2 Bh6 3. O-O Nf6 4. Bxh6 Rg8 5. Bg5 Qc8 6. Bxf6 Kf8 7. Qd2 h6 8. Qxh6+ Ke8 9. Nxe6 b6 10. Nxc7+ Kd7 11. Nxa8 b5 12. cxb5 Qb8 13. bxc6+ Kxc6 14. Qf4 Kd7 15. Bb5+ Qxb5 16. Nxb5 Rc8 17. Nxd6 Rc5 18. Nxf7 Rc6 19. Rad1+ Rd6 20. Rxd6+ Ke8 21. Rd8+ Kxf7 22. e5 g5 23. Bxg5+ Kg6 24. Qf6+ Kh5 25. Qh6+ Kg4 26. Qh4+ Kf5 27. Nc7 Kxe5 28. Re1+ Kf5 29. Rf8+ Kg6 30. Rf6+ Kg7 31. Re7+ Kg8 32. Qh7# 1-0
+
+[Event "IT3160 arena"]
+[Site "local"]
+[Date "????.??.??"]
+[Round "6"]
+[White "random"]
+[Black "E1"]
+[Result "0-1"]
+[FEN "r1bqk1nr/ppp2pbp/2np2p1/8/2PpP3/2N1B3/PP2NPPP/R2QKB1R w KQkq - 0 1"]
+[SetUp "1"]
+[Termination "checkmate"]
+[PlyCount "32"]
+
+1. Nf4 dxe3 2. h4 exf2+ 3. Kd2 Nf6 4. Nxg6 hxg6 5. Rg1 fxg1=Q 6. Qc2 Ng4 7. Kd3 Qxf1+ 8. Qe2 Qxa1 9. h5 Rxh5 10. Qf2 Nxf2+ 11. Ke3 Ng4+ 12. Kd3 Qxb2 13. c5 Rxc5 14. a3 Qxc3+ 15. Ke2 Nd4+ 16. Kd1 Ne3# 0-1
+
+[Event "IT3160 arena"]
+[Site "local"]
+[Date "????.??.??"]
+[Round "7"]
+[White "E1"]
+[Black "random"]
+[Result "1-0"]
+[FEN "r1bqkb1r/pp1npppp/2pp1n2/8/8/5NP1/PPPPPPBP/RNBQ1RK1 w kq - 0 1"]
+[SetUp "1"]
+[Termination "checkmate"]
+[PlyCount "41"]
+
+1. d4 Ng8 2. c4 f6 3. Nc3 f5 4. e4 h6 5. exf5 Qa5 6. Nh4 Qxf5 7. Nxf5 Kd8 8. Re1 Ne5 9. dxe5 g6 10. Nd4 Be6 11. Nxe6+ Kc8 12. Nxf8 e6 13. exd6 c5 14. d7+ Kd8 15. Nxe6+ Ke7 16. Nxc5+ Kf7 17. Bxb7 Re8 18. Rxe8 g5 19. d8=Q Rh7 20. Qh5+ Kg7 21. Rxg8# 1-0
+
+[Event "IT3160 arena"]
+[Site "local"]
+[Date "????.??.??"]
+[Round "8"]
+[White "random"]
+[Black "E1"]
+[Result "0-1"]
+[FEN "r1bqkb1r/pp1npppp/2pp1n2/8/8/5NP1/PPPPPPBP/RNBQ1RK1 w kq - 0 1"]
+[SetUp "1"]
+[Termination "checkmate"]
+[PlyCount "60"]
+
+1. Ng5 h6 2. Nf3 e5 3. e4 Be7 4. d3 O-O 5. Bxh6 gxh6 6. g4 Nxg4 7. a4 f5 8. b4 a5 9. c3 Ndf6 10. d4 Nxe4 11. Nfd2 Nxd2 12. Re1 Nxb1 13. Qd2 Nxd2 14. c4 e4 15. Reb1 Nxb1 16. Kh1 Nd2 17. Bh3 Nxf2+ 18. Kg1 Nxh3+ 19. Kh1 e3 20. Rc1 Nf2+ 21. Kg1 Nf3+ 22. Kg2 Nh4+ 23. Kf1 axb4 24. Rc3 bxc3 25. Ke2 f4 26. a5 c2 27. d5 c1=Q 28. a6 Qd2+ 29. Kf1 e2+ 30. Kg1 e1=Q# 0-1
+
+[Event "IT3160 arena"]
+[Site "local"]
+[Date "????.??.??"]
+[Round "9"]
+[White "E1"]
+[Black "random"]
+[Result "1-0"]
+[FEN "r1bqkbnr/pp1npppp/3p4/1B6/3pP3/2N5/PPP2PPP/R1BQK1NR w KQkq - 0 1"]
+[SetUp "1"]
+[Termination "checkmate"]
+[PlyCount "29"]
+
+1. Qxd4 h6 2. Nf3 Qa5 3. Bd2 Qa3 4. bxa3 a6 5. Bxd7+ Kd8 6. Bxc8 Rxc8 7. Rb1 b5 8. a4 Rc4 9. Qb6+ Ke8 10. Qxa6 Rc7 11. Nxb5 Kd8 12. Nxc7 d5 13. Nxd5 g6 14. Rb8+ Kd7 15. Ne5# 1-0
+
+[Event "IT3160 arena"]
+[Site "local"]
+[Date "????.??.??"]
+[Round "10"]
+[White "random"]
+[Black "E1"]
+[Result "0-1"]
+[FEN "r1bqkbnr/pp1npppp/3p4/1B6/3pP3/2N5/PPP2PPP/R1BQK1NR w KQkq - 0 1"]
+[SetUp "1"]
+[Termination "checkmate"]
+[PlyCount "26"]
+
+1. Qd2 dxc3 2. Bc4 cxd2+ 3. Kf1 dxc1=Q+ 4. Ke2 Qxa1 5. b3 e6 6. c3 Qxa2+ 7. Kd3 Ngf6 8. f4 Qxg2 9. Bxe6 fxe6 10. h3 Nc5+ 11. Kc4 Nfxe4 12. Ne2 Qxe2+ 13. Kd4 Qf6# 0-1
+
+[Event "IT3160 arena"]
+[Site "local"]
+[Date "????.??.??"]
+[Round "11"]
+[White "E1"]
+[Black "random"]
+[Result "1-0"]
+[FEN "r1bqkbnr/ppp2ppp/2n5/8/3pp3/2PB1N2/PP3PPP/RNBQK2R w KQkq - 0 1"]
+[SetUp "1"]
+[Termination "checkmate"]
+[PlyCount "43"]
+
+1. Bxe4 Bg4 2. Qb3 Bc8 3. O-O Be6 4. Qxb7 Kd7 5. Bxc6+ Kd6 6. Nxd4 Ke7 7. Nxe6 Qd1 8. Rxd1 Nf6 9. Nxc7 a6 10. Nxa8+ Ke6 11. Qxa6 Ng8 12. Be3 g5 13. Bd5+ Ke7 14. Bxg5+ Ke8 15. Nc7+ Kd7 16. Bxf7+ Kxc7 17. Rd8 Bd6 18. Qxd6+ Kb7 19. Rb8+ Ka7 20. Qc7+ Ka6 21. Rb6+ Ka5 22. Qa7# 1-0
+
+[Event "IT3160 arena"]
+[Site "local"]
+[Date "????.??.??"]
+[Round "12"]
+[White "random"]
+[Black "E1"]
+[Result "0-1"]
+[FEN "r1bqkbnr/ppp2ppp/2n5/8/3pp3/2PB1N2/PP3PPP/RNBQK2R w KQkq - 0 1"]
+[SetUp "1"]
+[Termination "checkmate"]
+[PlyCount "30"]
+
+1. Nbd2 exd3 2. a3 Nf6 3. Qb3 dxc3 4. g4 cxd2+ 5. Nxd2 Nd4 6. Qa4+ Bd7 7. Nb1 Bxa4 8. Nd2 Nc2+ 9. Kf1 Nxa1 10. b3 Nxb3 11. h4 Nxc1 12. Kg2 Ne2 13. Rf1 Qd4 14. Kf3 Bc6+ 15. Ne4 Qxe4# 0-1
+
+[Event "IT3160 arena"]
+[Site "local"]
+[Date "????.??.??"]
+[Round "13"]
+[White "E1"]
+[Black "random"]
+[Result "1-0"]
+[FEN "rn1qkbnr/pbp2ppp/1p2p3/8/3Pp3/2PB4/PP1N1PPP/R1BQK1NR w KQkq - 0 1"]
+[SetUp "1"]
+[Termination "checkmate"]
+[PlyCount "15"]
+
+1. Nxe4 Qg5 2. Nxg5 Bd6 3. N1f3 Bf8 4. O-O Ke7 5. Re1 e5 6. Nxe5 Kf6 7. Qh5 a5 8. Qxf7# 1-0
+
+[Event "IT3160 arena"]
+[Site "local"]
+[Date "????.??.??"]
+[Round "14"]
+[White "random"]
+[Black "E1"]
+[Result "0-1"]
+[FEN "rn1qkbnr/pbp2ppp/1p2p3/8/3Pp3/2PB4/PP1N1PPP/R1BQK1NR w KQkq - 0 1"]
+[SetUp "1"]
+[Termination "checkmate"]
+[PlyCount "8"]
+
+1. Nh3 exd3 2. Ng1 Nd7 3. a4 Bxg2 4. f4 Qh4# 0-1
+
+[Event "IT3160 arena"]
+[Site "local"]
+[Date "????.??.??"]
+[Round "15"]
+[White "E1"]
+[Black "random"]
+[Result "1-0"]
+[FEN "rnbq1rk1/ppp1p1bp/5np1/3p1p2/1P1P4/5NP1/P1P1PPBP/RNBQ1RK1 w - - 0 1"]
+[SetUp "1"]
+[Termination "checkmate"]
+[PlyCount "43"]
+
+1. Bb2 Nbd7 2. Nbd2 Nb8 3. c4 Ne4 4. Qb3 Nxd2 5. Nxd2 h6 6. cxd5 Be5 7. dxe5 b5 8. a4 Kg7 9. axb5 g5 10. Nc4 Qxd5 11. Bxd5 f4 12. Bxa8 Kg6 13. Rxa7 Bb7 14. Rxb7 e6 15. b6 Kf5 16. bxc7 Kg6 17. Rxb8 Rd8 18. Rxd8 f3 19. Qxf3 h5 20. Qf6+ Kh7 21. c8=Q g4 22. Rh8# 1-0
+
+[Event "IT3160 arena"]
+[Site "local"]
+[Date "????.??.??"]
+[Round "16"]
+[White "random"]
+[Black "E1"]
+[Result "0-1"]
+[FEN "rnbq1rk1/ppp1p1bp/5np1/3p1p2/1P1P4/5NP1/P1P1PPBP/RNBQ1RK1 w - - 0 1"]
+[SetUp "1"]
+[Termination "checkmate"]
+[PlyCount "54"]
+
+1. h4 c6 2. Kh2 a5 3. Kh3 axb4 4. h5 Nxh5 5. Bd2 Nf6 6. Be1 Na6 7. Rg1 Ne4 8. Qd3 c5 9. a4 c4 10. Nfd2 cxd3 11. Ra3 bxa3 12. cxd3 a2 13. Rh1 axb1=Q 14. Kh2 Qc2 15. Bh3 Bxd4 16. Kg1 Nc3 17. Kh2 Qxa4 18. Kg2 Nxe2 19. Rh2 Nc5 20. Nb3 Qxb3 21. Ba5 Qxd3 22. Rh1 Qxa5 23. Bg4 fxg4 24. Rh3 gxh3+ 25. Kf1 Nxg3+ 26. Kg1 Qf1+ 27. Kh2 Qg2# 0-1
+
+[Event "IT3160 arena"]
+[Site "local"]
+[Date "????.??.??"]
+[Round "17"]
+[White "E1"]
+[Black "random"]
+[Result "1-0"]
+[FEN "rnbqk2r/ppppppbp/6p1/7n/3PP3/4B3/PPP2PPP/RN1QKBNR b KQkq - 0 1"]
+[SetUp "1"]
+[Termination "checkmate"]
+[PlyCount "34"]
+
+1... Ng3 2. hxg3 e5 3. dxe5 Qg5 4. Bxg5 c5 5. Nc3 a5 6. f4 b6 7. Qd6 Bh6 8. Bxh6 Na6 9. Qxb6 Ra7 10. Nb5 f6 11. Nxa7 Nb4 12. Nxc8 Nxc2+ 13. Kf2 d5 14. exd6 a4 15. Rc1 Kf7 16. d7 Nb4 17. d8=Q Nxa2 18. Qbxf6# 1-0
+
+[Event "IT3160 arena"]
+[Site "local"]
+[Date "????.??.??"]
+[Round "18"]
+[White "random"]
+[Black "E1"]
+[Result "0-1"]
+[FEN "rnbqk2r/ppppppbp/6p1/7n/3PP3/4B3/PPP2PPP/RN1QKBNR b KQkq - 0 1"]
+[SetUp "1"]
+[Termination "checkmate"]
+[PlyCount "39"]
+
+1... d6 2. Na3 Nf6 3. Bf4 O-O 4. Ke2 c5 5. Bh6 cxd4 6. Nh3 Nxe4 7. Ke1 Bxh6 8. Be2 Nc6 9. Qb1 d5 10. c3 dxc3 11. Nb5 Bd2+ 12. Kd1 Bf5 13. Na3 Nd4 14. Rf1 c2+ 15. Nxc2 Bh6 16. Bh5 Nxc2 17. Rh1 Ne3+ 18. Kc1 Rc8+ 19. Qc2 Rxc2+ 20. Kb1 Nd2# 0-1
+
+[Event "IT3160 arena"]
+[Site "local"]
+[Date "????.??.??"]
+[Round "19"]
+[White "E1"]
+[Black "random"]
+[Result "1-0"]
+[FEN "rnbqkb1r/p3pppp/3p1n2/2pP4/2p5/P1N5/1P2PPPP/R1BQKBNR w KQkq - 0 1"]
+[SetUp "1"]
+[Termination "checkmate"]
+[PlyCount "41"]
+
+1. e4 e5 2. Bxc4 Nbd7 3. Nf3 g6 4. O-O Ng8 5. b4 Qh4 6. Nxh4 g5 7. Nf5 Bb7 8. Bxg5 Nb6 9. Bb5+ Bc6 10. Bxc6+ Nd7 11. Bxa8 f6 12. Be3 h5 13. bxc5 h4 14. c6 a6 15. cxd7+ Kxd7 16. Rb1 Rh5 17. Rb7+ Kc8 18. Qg4 Rg5 19. Rfb1 Rg6 20. Qxg6 Ne7 21. Qe8# 1-0
+
+[Event "IT3160 arena"]
+[Site "local"]
+[Date "????.??.??"]
+[Round "20"]
+[White "random"]
+[Black "E1"]
+[Result "0-1"]
+[FEN "rnbqkb1r/p3pppp/3p1n2/2pP4/2p5/P1N5/1P2PPPP/R1BQKBNR w KQkq - 0 1"]
+[SetUp "1"]
+[Termination "checkmate"]
+[PlyCount "28"]
+
+1. Bf4 g6 2. Qc1 Bg7 3. h4 O-O 4. Nd1 Nxd5 5. f3 Nxf4 6. Qb1 d5 7. Nf2 Nc6 8. Ne4 dxe4 9. Nh3 exf3 10. gxf3 Nd4 11. Kd1 Nxh3 12. Qa2 Be6 13. Kd2 Nb3+ 14. Ke3 Qd4# 0-1
