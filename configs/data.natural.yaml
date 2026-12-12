@@ -1,0 +1,21 @@
+# Natural phase distribution control experiment (Proposal §4.4)
+# Evaluation ALWAYS uses official-v1 validation.h5 and test.h5 for apples-to-apples comparison.
+seed: 42
+
+split:
+  train: 0.90
+  validation: 0.05
+  test: 0.05
+
+phase:
+  opening_max_ply: 24
+  endgame_material_max: 8
+
+natural:
+  target_train_rows: 1350000
+  max_samples_per_game: 3
+  # Empirical Lichess Elite phase proportions used when resampling from official-v1/train.h5:
+  empirical_phase_ratios:
+    opening: 0.27
+    middlegame: 0.55
+    endgame: 0.18

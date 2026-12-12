@@ -221,5 +221,14 @@ __marimo__/
 /data/
 /tmp/
 /output/
+/tools/
 
 /checkpoints/
+
+# Training/eval runs (checkpoints, history, eval outputs): regenerate locally.
+/runs/
+# Evaluation outputs: commit only small summaries (metrics.*, summary.json, games.pgn).
+/results/**/predictions.parquet
+/results/**/games.jsonl
+/results/**/sf_details.jsonl
+/results/**/*smoke*/
