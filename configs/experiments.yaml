@@ -1,0 +1,112 @@
+# Experiment Matrix for IT3160 Supervised Chess Policy
+# Run with: python scripts/run_experiment_matrix.py --list
+# Execute a subset: python scripts/run_experiment_matrix.py --only cap_4x128 cap_8x128
+
+defaults:
+  val_path: data/tensors/official-v1/validation.h5
+  test_path: data/tensors/official-v1/test.h5
+  test_meta: data/tensors/official-v1/test_meta.parquet
+  batch_size: 128
+  grad_accum_steps: 4
+  lr: 0.0003
+  weight_decay: 0.0001
+  epochs: 8
+  seed: 42
+  num_workers: 2
+
+experiments:
+  # --- Group 1: Core Proposal Comparison (Phase-Balanced vs Natural) ---
+  e1_balanced_16x256:
+    group: core
+    description: "Main model: ResNet-16x256 on phase-balanced official-v1 (1.35M)"
+    train_path: data/tensors/official-v1/train.h5
+    num_blocks: 16
+    channels: 256
+
+  e2_natural_16x256:
+    group: core
+    description: "Control model: ResNet-16x256 on natural phase distribution (natural-v1)"
+    train_path: data/tensors/natural-v1/train.h5
+    num_blocks: 16
+    channels: 256
+
+  # --- Group 2: Model Capacity Scaling ---
+  cap_4x128:
+    group: capacity
+    description: "Capacity ablation: compact ResNet-4x128 (~1.2M params)"
+    train_path: data/tensors/official-v1/train.h5
+    num_blocks: 4
+    channels: 128
+
+  cap_8x128:
+    group: capacity
+    description: "Capacity ablation: medium ResNet-8x128 (~2.4M params)"
+    train_path: data/tensors/official-v1/train.h5
+    num_blocks: 8
+    channels: 128
+
+  cap_8x256:
+    group: capacity
+    description: "Capacity ablation: half-depth ResNet-8x256 (~9.5M params)"
+    train_path: data/tensors/official-v1/train.h5
+    num_blocks: 8
+    channels: 256
+
+  # --- Group 3: Data Scaling Curve (same 8x128 backbone for fast GPU turnaround) ---
+  scale_10pct_8x128:
+    group: scaling
+    description: "Data scaling: 10% train split (135k samples)"
+    train_path: data/tensors/official-v1/train.h5
+    num_blocks: 8
+    channels: 128
+    limit_train: 135000
+
+  scale_25pct_8x128:
+    group: scaling
+    description: "Data scaling: 25% train split (337.5k samples)"
+    train_path: data/tensors/official-v1/train.h5
+    num_blocks: 8
+    channels: 128
+    limit_train: 337500
+
+  scale_50pct_8x128:
+    group: scaling
+    description: "Data scaling: 50% train split (675k samples)"
+    train_path: data/tensors/official-v1/train.h5
+    num_blocks: 8
+    channels: 128
+    limit_train: 675000
+
+  # --- Group 4: Component Ablations (Proposal §4.4, anchored on cap_8x128) ---
+  abl_non_canonical_8x128:
+    group: ablations
+    description: "Representation ablation: non-canonical 18ch (fixed White + side-to-move plane)"
+    train_path: data/tensors/non-canonical-v1/train.h5
+    val_path: data/tensors/non-canonical-v1/validation.h5
+    test_path: data/tensors/non-canonical-v1/test.h5
+    num_blocks: 8
+    channels: 128
+
+  abl_piece_only_8x128:
+    group: ablations
+    description: "Input planes ablation: 12 piece planes only (drop castling + en-passant)"
+    train_path: data/tensors/official-v1/train.h5
+    num_blocks: 8
+    channels: 128
+    piece_only: true
+
+  abl_no_train_mask_8x128:
+    group: ablations
+    description: "Loss ablation: unmasked 4672 CE during training (masked at eval)"
+    train_path: data/tensors/official-v1/train.h5
+    num_blocks: 8
+    channels: 128
+    no_train_mask: true
+
+  abl_mlp_head_8x128:
+    group: ablations
+    description: "Head ablation: 2-layer AlphaZero-style policy head (Conv1x1->BN->ReLU->Conv1x1)"
+    train_path: data/tensors/official-v1/train.h5
+    num_blocks: 8
+    channels: 128
+    policy_head: mlp

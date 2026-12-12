@@ -31,10 +31,11 @@ class ChessPolicyResNet(nn.Module):
     """Supervised Chess Policy Network based on AlphaZero-style ResNet backbone.
 
     Attributes:
-        in_channels: 17 planes (12 piece planes, 4 castling planes, 1 en-passant plane).
-        num_blocks: 16 residual blocks.
-        channels: 256 filters per residual block.
-        action_space: 4672 (8x8x73 action planes).
+        in_channels: Input board planes (17 canonical, 18 non-canonical, or 12 piece-only).
+        num_blocks: Number of residual blocks (default: 16).
+        channels: Filters per residual block (default: 256).
+        policy_planes: Output action planes per square (default: 73 -> 4672 actions).
+        policy_head: ``"linear"`` (1x1 conv) or ``"mlp"`` (1x1 conv -> BN -> ReLU -> 1x1 conv).
     """
 
     def __init__(
@@ -43,23 +44,44 @@ class ChessPolicyResNet(nn.Module):
         num_blocks: int = 16,
         channels: int = 256,
         policy_planes: int = 73,
+        policy_head: str = "linear",
     ):
         super().__init__()
+        if policy_head not in ("linear", "mlp"):
+            raise ValueError(f"Unsupported policy_head: {policy_head!r} (expected 'linear' or 'mlp')")
         self.in_channels = in_channels
         self.num_blocks = num_blocks
         self.channels = channels
         self.policy_planes = policy_planes
+        self.policy_head = policy_head
         self.action_space = 8 * 8 * policy_planes  # 4672
 
         # Initial representation layer
         self.conv_in = nn.Conv2d(in_channels, channels, kernel_size=3, padding=1, bias=False)
         self.bn_in = nn.BatchNorm2d(channels)
 
-        # 16 Residual Blocks
+        # Residual tower
         self.blocks = nn.ModuleList([ResBlock(channels) for _ in range(num_blocks)])
 
-        # Policy Head: 1x1 conv mapping 256 -> 73 planes
+        # Policy head
+        if policy_head == "mlp":
+            self.policy_head_conv = nn.Conv2d(channels, channels, kernel_size=1, bias=False)
+            self.policy_head_bn = nn.BatchNorm2d(channels)
+        else:
+            self.policy_head_conv = None
+            self.policy_head_bn = None
         self.policy_conv = nn.Conv2d(channels, policy_planes, kernel_size=1)
+
+    def get_config(self) -> dict:
+        config = {
+            "in_channels": self.in_channels,
+            "num_blocks": self.num_blocks,
+            "channels": self.channels,
+            "policy_planes": self.policy_planes,
+        }
+        if self.policy_head != "linear":
+            config["policy_head"] = self.policy_head
+        return config
 
     def forward(
         self,
@@ -69,7 +91,7 @@ class ChessPolicyResNet(nn.Module):
         """Forward pass.
 
         Args:
-            x: Input board tensor [B, 17, 8, 8], float32.
+            x: Input board tensor [B, in_channels, 8, 8], float32.
             legal_mask: Optional boolean tensor [B, 4672] with True for legal moves.
 
         Returns:
@@ -78,6 +100,9 @@ class ChessPolicyResNet(nn.Module):
         out = F.relu(self.bn_in(self.conv_in(x)), inplace=True)
         for block in self.blocks:
             out = block(out)
+
+        if self.policy_head_conv is not None and self.policy_head_bn is not None:
+            out = F.relu(self.policy_head_bn(self.policy_head_conv(out)), inplace=True)
 
         # Policy convolution: [B, 73, 8, 8]
         policy_out = self.policy_conv(out)
