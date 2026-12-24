@@ -83,7 +83,7 @@ def analyze(board, agent=None):
     )
 
 
-def position(data, agent):
+def restore(data):
     board = chess.Board(data.get("fen", chess.STARTING_FEN))
     if not board.is_valid():
         raise ValueError("Thế cờ không hợp lệ")
@@ -94,7 +94,83 @@ def position(data, agent):
             raise ValueError("Nước đi không hợp lệ")
         history.append(board.san(move))
         board.push(move)
+    return board, history
+
+
+def position(data, agent):
+    board, history = restore(data)
     return dict(history=history, **analyze(board, agent))
+
+
+class Match:
+    def __init__(self, agent):
+        import numpy as np
+        from IT3160.evaluation.arena import RandomPlayer, GreedyMaterialPlayer
+        from IT3160.evaluation.stockfish import find_stockfish
+
+        self.agent = agent
+        self.rng = np.random.default_rng()
+        self.players = {"random": RandomPlayer(), "greedy": GreedyMaterialPlayer()}
+        self.engine = None
+        try:
+            self.path = find_stockfish()
+        except FileNotFoundError:
+            self.path = None
+
+    def close(self):
+        if self.engine:
+            self.engine.close()
+            self.engine = None
+
+    def advance(self, data):
+        from IT3160.evaluation.arena import select_move
+        from IT3160.evaluation.stockfish import StockfishPlayer, StockfishConfig
+
+        opponent = data["opponent"]
+        if opponent not in (*self.players, "stockfish") or type(data["white"]) is not bool:
+            raise ValueError("Cấu hình trận đấu không hợp lệ")
+        if len(data["moves"]) >= 300:
+            raise ValueError("Ván đấu đã kết thúc")
+        board, history = restore({"moves": data["moves"]})
+        if board.outcome(claim_draw=True):
+            raise ValueError("Ván đấu đã kết thúc")
+        model_turn = board.turn == data["white"]
+        top = []
+        if model_turn:
+            ranked = self.agent.policy(board)
+            top = [(board.san(m), p) for m, p in ranked[:5]]
+
+            class Ranked:
+                def ranked_moves(self, board, rng):
+                    return ranked
+
+            player = Ranked()
+        elif opponent == "stockfish":
+            if not self.path:
+                raise ValueError("Chưa tìm thấy Stockfish")
+            if not self.engine:
+                self.engine = StockfishPlayer(
+                    engine_path=self.path, config=StockfishConfig(elo=1500, time_limit=0.05)
+                )
+            player = self.engine
+        else:
+            player = self.players[opponent]
+        try:
+            move = select_move(player, board, self.rng)
+        except Exception as exc:
+            if player is not self.engine:
+                raise
+            self.close()
+            raise ValueError(f"Stockfish không phản hồi · {exc}") from exc
+        history.append(board.san(move))
+        board.push(move)
+        state = analyze(board)
+        outcome = board.outcome(claim_draw=True)
+        if outcome:
+            state["result"] = outcome.result()
+        elif len(history) == 300:
+            state["result"] = "1/2-1/2"
+        return dict(**state, history=history, uci=move.uci(), modelTurn=model_turn, ranking=top)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -120,6 +196,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(
                 dict(
                     ai=self.server.agent is not None,
+                    stockfish=bool(self.server.match and self.server.match.path),
                     icons={s: chess.svg.piece(chess.Piece.from_symbol(s)) for s in "PNBRQKpnbrqk"},
                     folders=sorted(p.parent.name for p in ARENA.glob("vs_*/games.pgn")),
                 )
@@ -131,13 +208,22 @@ class Handler(BaseHTTPRequestHandler):
         self.send_error(404)
 
     def do_POST(self):
-        if self.path != "/position" or self.headers.get_content_type() != "application/json":
+        if (
+            self.path not in ("/position", "/match")
+            or self.headers.get_content_type() != "application/json"
+        ):
             return self.send_error(400)
         try:
             size = int(self.headers.get("Content-Length", 0))
             if not 0 < size <= 16384:
                 raise ValueError("Yêu cầu quá dài")
-            self.send(position(json.loads(self.rfile.read(size)), self.server.agent))
+            data = json.loads(self.rfile.read(size))
+            if self.path == "/match":
+                if not self.server.match:
+                    raise ValueError("Chưa nạp AI")
+                self.send(self.server.match.advance(data))
+            else:
+                self.send(position(data, self.server.agent))
         except (ValueError, TypeError, AttributeError, KeyError, IndexError) as exc:
             self.send(dict(error=str(exc)), status=400)
 
@@ -156,4 +242,9 @@ if __name__ == "__main__":
     with HTTPServer(("127.0.0.1", args.port), Handler) as server:
         server.agent = agent
         print(f"http://127.0.0.1:{args.port}", flush=True)
-        server.serve_forever()
+        server.match = Match(agent) if agent else None
+        try:
+            server.serve_forever()
+        finally:
+            if server.match:
+                server.match.close()

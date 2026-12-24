@@ -16,3 +16,8 @@ select{width:100%;margin:4px 0}#matrix{width:min(100%,210px);margin:12px auto;ga
 p,small,#history{color:#537066;line-height:1.55}#history{max-height:90px;overflow:auto;word-spacing:5px}#transport{gap:7px}#seek{min-width:30px;flex:1;accent-color:#176651}
 #pred button{display:flex;justify-content:space-between;width:100%;margin:8px 0;background:linear-gradient(to right,#b8dfc9 var(--p),#eef3ef var(--p))}label{display:block;margin-top:20px}#error{color:#a23427;text-align:center} [hidden]{display:none!important}
 @media(max-width:760px){main{grid-template-columns:1fr}header small{display:none}aside{padding:16px}strong{font-size:18px}#status{font-size:12px}}
+#matchButtons{margin-top:12px;gap:8px}
+#matchButtons button{flex:1;padding:10px 4px}
+#rankings div{background:linear-gradient(to right,#b8dfc9 var(--p),#eef3ef var(--p));margin:4px 0;padding:5px 12px;border-radius:6px;white-space:pre;font-variant-numeric:tabular-nums}
+#rankings .played{box-shadow:inset 3px 0 #176651;font-weight:700}
+#arena p{margin:8px 0}#arena small{display:block}nav button{white-space:nowrap;font-size:14px}

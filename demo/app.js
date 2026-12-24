@@ -1,6 +1,7 @@
 const $ = id => document.getElementById(id)
 const offline = window.bundle
 let setup, pos, selected, mode=0, moves=[], records=[], ply=0, timer, busy=false
+let matchMoves=[], matchState, running=false, pending
 const record = () => records[+$('game').value]
 const tabs = [...document.querySelectorAll('nav button')]
 const labels = {vs_greedy:'Greedy',vs_random:'Random',vs_sf_d1:'Stockfish · Depth 1',
@@ -15,6 +16,9 @@ async function get(url, body){
   return data
 }
 function stop(){
+  running=false
+  clearTimeout(pending)
+  $('start').textContent=matchMoves.length?'Tiếp tục':'Bắt đầu'
   clearInterval(timer)
   timer=null
   $('play').textContent='Phát'
@@ -36,7 +40,7 @@ function square(name,rank,file,last){
   cell.innerHTML=(setup.icons[pos.pieces[name]]||'')+
     (!file?'<small>'+rank+'</small>':'')+(rank===1?'<small class="file">'+name[0]+'</small>':'')
   cell.onclick=()=>run(async()=>{
-    if(mode===2 || offline || pos.result) return
+    if(mode>=2 || records.length || offline || pos.result) return
     const choices=Object.keys(pos.legal).filter(m=>m.startsWith(selected+name))
     if(choices.length){
       const suffix=choices.length>1?(prompt('Phong cấp · q Hậu, r Xe, b Tượng, n Mã','q')||'').toLowerCase():''
@@ -49,7 +53,7 @@ function square(name,rank,file,last){
   return cell
 }
 function board(){
-  const last=(records.length?record().moves.slice(0,ply):moves).at(-1)||''
+  const last=(mode===3?matchMoves:records.length?record().moves.slice(0,ply):moves).at(-1)||''
   $('board').replaceChildren()
   for(let r=8;r;r--) for(let f=0;f<8;f++) $('board').append(square('abcdefgh'[f]+r,r,f,last))
 }
@@ -121,11 +125,13 @@ async function switchTab(i){
   stop()
   mode=i
   tabs.forEach((b,j)=>b.classList.toggle('active',i===j))
-  ;['live','explore','replay'].forEach((id,j)=>$(id).hidden=i!==j)
+  ;['live','explore','replay','arena'].forEach((id,j)=>$(id).hidden=i!==j)
   if(i===2 && !records.length) await loadGames()
-  if(i===0) records=[]
+  if(i===0 || i===3) records=[]
   $('transport').hidden=!records.length
-  $('controls').hidden=$('reset').hidden=!!records.length
+  $('controls').hidden=!!records.length || i===3
+  $('reset').hidden=!!records.length
+  if(i===3) return showMatch()
   await refresh()
 }
 function step(n){
@@ -140,6 +146,17 @@ run(async()=>{
   $('autoBox').hidden=$('ai').hidden=!setup.ai
   $('auto').checked=setup.ai
   tabs[0].hidden=!!offline
+  tabs[3].hidden=!setup.ai
+  $('sf').disabled=!setup.stockfish
+  $('install').hidden=!!setup.stockfish
+  $('side').onchange=$('opponent').onchange=()=>run(newMatch)
+  $('single').onclick=()=>run(advance)
+  $('start').onclick=()=>{
+    if(running){stop();updateButtons();return}
+    if(busy || pos.result) return
+    running=true
+    tick()
+  }
   tabs.forEach((b,i)=>b.onclick=()=>run(()=>switchTab(i)))
   options($('folder'),setup.folders.map(f=>[f,labels[f]||f]))
   const pieces=['Tốt','Mã','Tượng','Xe','Hậu','Vua']
@@ -148,7 +165,7 @@ run(async()=>{
   options($('channel'),channels.map((c,i)=>[i,'Kênh '+i+' · '+c]))
   $('channel').onchange=plane
   $('move').onchange=action
-  $('reset').onclick=()=>run(()=>refresh([]))
+  $('reset').onclick=()=>run(mode===3?newMatch:()=>refresh([]))
   $('undo').onclick=()=>run(()=>refresh(moves.slice(0,$('auto').checked && pos.white?-2:-1)))
   $('ai').onclick=()=>run(()=>push(pos.top[0][0]))
   $('folder').onchange=()=>run(async()=>{stop();await loadGames();await refresh()})
@@ -164,3 +181,59 @@ run(async()=>{
   }
   await switchTab(offline?2:setup.ai?0:1)
 })
+
+function updateButtons(){
+  $('start').disabled=$('single').disabled=!!pos.result
+  $('single').disabled ||= running
+  $('start').textContent=running?'Tạm dừng':pos.result?'Kết thúc':matchMoves.length?'Tiếp tục':'Bắt đầu'
+  for(const id of ['side','opponent']) $(id).disabled=!!matchMoves.length || running
+}
+async function newMatch(){
+  stop()
+  matchMoves=[]
+  matchState=null
+  $('rankings').replaceChildren()
+  $('rankTitle').textContent='Top 5 gần nhất của ResNet'
+  await showMatch()
+}
+async function showMatch(){
+  matchState ??= await get('/position',{moves:[]})
+  pos=matchState
+  draw()
+  const white=$('side').value==='white'
+  const rival=$('opponent').selectedOptions[0].text.split(' ·')[0]
+  const name=turn=>turn===white?'ResNet':rival
+  if(pos.result){
+    stop()
+    $('turn').textContent=pos.result==='1/2-1/2'?'Hòa · ½–½':name(pos.result==='1-0')+' thắng · '+pos.result
+  }else $('turn').textContent+=' · '+name(pos.white)
+  $('lastMove').textContent=matchMoves.length?
+    'Lượt '+matchMoves.length+' · '+name(!pos.white)+' đi '+pos.history.at(-1):'Ván mới từ thế cờ ban đầu'
+  if(pos.modelTurn){
+    $('rankTitle').textContent='ResNet · Top 5 trước nước '+pos.history.at(-1)
+    $('rankings').replaceChildren()
+    for(const [san,p] of pos.ranking){
+      const row=document.createElement('div')
+      row.textContent=san+'    '+(100*p).toFixed(1)+'%'
+      row.style.setProperty('--p',100*p+'%')
+      if(san===pos.history.at(-1)) row.className='played'
+      $('rankings').append(row)
+    }
+  }
+  updateButtons()
+}
+async function advance(){
+  if(mode!==3 || pos.result) return
+  $('side').disabled=$('opponent').disabled=true
+  try{
+    matchState=await get('/match',{moves:matchMoves,white:$('side').value==='white',opponent:$('opponent').value})
+    matchMoves.push(matchState.uci)
+    await showMatch()
+  }catch(e){stop();updateButtons();throw e}
+}
+async function tick(){
+  if(!running || mode!==3) return
+  updateButtons()
+  await run(advance)
+  if(running && mode===3) pending=setTimeout(tick,+$('speed').value)
+}

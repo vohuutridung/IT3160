@@ -12,7 +12,19 @@
 <div id="transport" hidden><button id="back">◀</button><button id="play" class="primary">Phát</button><button id="next">▶</button><input id="seek" type="range" min="0" value="0"><span id="count"></span></div>
 </section>
 <aside>
-<nav><button>Dự đoán</button><button>Mã hóa</button><button>Phát lại</button></nav>
+<nav><button>Dự đoán</button><button>Mã hóa</button><button>Phát lại</button><button hidden>Đấu AI</button></nav>
+<article id="arena" hidden>
+<h2>Đấu trực tiếp</h2>
+<select id="opponent" aria-label="Đối thủ trực tiếp">
+<option value="greedy">Greedy</option><option value="random">Random</option>
+<option id="sf" value="stockfish">Stockfish · Elo 1500</option></select>
+<small id="install" hidden>Để bật Stockfish, chạy <code>brew install stockfish</code> rồi khởi động lại demo.</small>
+<select id="side" aria-label="Màu quân ResNet"><option value="white">ResNet cầm Trắng</option><option value="black">ResNet cầm Đen</option></select>
+<select id="speed" aria-label="Tốc độ"><option value="900">Bình thường · 0,9 giây/lượt</option><option value="300">Nhanh · 0,3 giây/lượt</option><option value="2000">Chậm · 2 giây/lượt</option></select>
+<div class="row" id="matchButtons"><button class="primary" id="start">Bắt đầu</button><button id="single">Đi một nước</button></div>
+<p id="lastMove"></p>
+<h3 id="rankTitle">Top 5 gần nhất của ResNet</h3><div id="rankings"></div>
+</article>
 <article id="live">
 <h2>Top 5 nước đi</h2><div id="pred"></div>
 <label id="autoBox"><input id="auto" type="checkbox"> AI tự đáp khi đến lượt Đen</label>
