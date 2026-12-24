@@ -1,5 +1,7 @@
 # IT3160 — Học chính sách cờ vua có giám sát (ResNet-16×256)
 
+**Chạy demo: bash demo/run.command**
+
 Project môn Nhập môn Trí tuệ nhân tạo (IT3160) — Lớp TTNT-172886, Nhóm G14.
 
 | Thành viên | MSSV |
